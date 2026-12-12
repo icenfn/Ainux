@@ -33,7 +33,13 @@ object ArchiveExtractor {
     }
 
     /** Extracts a (optionally compressed) tar stream into [targetDir]. */
-    fun extractTar(input: InputStream, compression: String, targetDir: File, onBytes: (Long) -> Unit = {}) {
+    fun extractTar(
+        input: InputStream,
+        compression: String,
+        targetDir: File,
+        onBytes: (Long) -> Unit = {},
+        onEntry: (String) -> Unit = {}
+    ) {
         if (!targetDir.exists()) targetDir.mkdirs()
         val root = targetDir.canonicalFile
         var copied = 0L
@@ -41,6 +47,7 @@ object ArchiveExtractor {
             var entry: TarArchiveEntry? = tar.nextEntry
             while (entry != null) {
                 val target = File(root, entry.name).canonicalFile
+                onEntry(entry.name)
                 if (!target.path.startsWith(root.path)) throw IllegalStateException("tar entry escapes root: ${entry.name}")
                 when {
                     entry.isDirectory -> target.mkdirs()

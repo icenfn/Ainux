@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import com.alibaba.android.arouter.facade.annotation.Route
 import com.ainux.R
 import com.ainux.core.Routes
+import com.ainux.core.SystemBars
 import com.ainux.data.AinuxDatabase
 import com.ainux.data.SettingsRepository
 import com.ainux.data.entity.LinuxInstanceEntity
@@ -38,8 +39,11 @@ class LinuxSettingsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeController.applyColor(this, SettingsRepository.get(this).themeColor.value)
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivityLinuxSettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBars.applyToAppBar(binding.toolbar)
+        SystemBars.apply(binding.container, bottom = true)
         linux = LinuxManager.get(this)
         binding.toolbar.setNavigationOnClickListener { finish() }
 

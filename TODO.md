@@ -40,10 +40,31 @@
 
 ## 工程
 
-- [ ] **R8 只做了构建验证，没有运行时验证**：release APK 未在真机或模拟器上启动过，ARouter 路由、Room、Ktor、MCP、langchain4j、usb-serial 的混淆规则都可能需要按崩溃日志补 `-keep`。映射文件见 `app/build/outputs/mapping/release/mapping.txt`。
 - [ ] AGP 8.7.3 自带的 R8 解析 Kotlin 2.2 元数据时大量告警（构建通过）。升级到 AGP 8.9+（需 Gradle 8.11+）可消除。
 - [ ] release 交付包用一次性临时 keystore 签名，正式发布前必须换成自己的密钥并重新签名。
 - [ ] 没有 Gradle Wrapper（沙箱内 services.gradle.org 403）。发布前请补 `gradle wrapper`。
 - [ ] 没有 UI 测试 / instrumented 测试；现有 9 个单元测试只覆盖终端队列、模型提供商映射与压缩格式识别。
 - [ ] 没有 CI 配置；没有 release 签名配置（release 构建需自行提供 keystore，仓库内不含任何密钥）。
 - [ ] 图标脚本尝试下载 48 个名字，其中 4 个未生成：`bolt`、`bug_report`、`dns`、`star`；相关引用已改用现有图标。
+
+## 1.0.1 未完成项
+
+- [ ] **终端 PTY 未实机验证**：`script -qfc` 探测依赖 rootfs 自带 util-linux，探测失败会静默回退到管道模式；vim/top/less 是否可用需要在真机上确认。
+- [ ] **安装过程不可取消**：`InstallState.Running` 没有取消通道，下载/解压中断只能杀进程。
+- [ ] **终端 ANSI 模拟器未实机验证**：只做了编译与逻辑自检，没有在设备上跑过全屏程序、256 色与 alt screen 切换。
+
+## 1.0.2 未完成项
+
+- [ ] **安全边距未实机验证**：`MainActivity` 启用 `edgeToEdge` 后，全部页面的顶部/底部 inset 都是按"窗口穿透系统栏"计算的；刘海屏、导航栏手势/三键、横竖屏切换都没有实测。
+- [ ] **商店右上角导入菜单未实机验证**：菜单项禁用状态依赖 `InstallState`，没有在安装过程中点过。
+- [ ] **错误日志页只修了缺失的 manifest 注册**：`ErrorLogStore` 的目录读取、100 个文件上限、20,000 字符截断都还没在真机上跑过。
+- [ ] 1.0.1 遗留项仍然有效：模型提供商只接 OpenAI 方言、PTY 与 ANSI 模拟器未实机验证、安装不可取消、主题色不跟随壁纸、Room 破坏性迁移、无 Gradle Wrapper、release 未做运行时混淆验证。
+
+## 1.0.3 未完成项
+
+- [ ] **Hugging Face 没有模型列表接口**（`ModelListKind.NONE`），只能手动填模型 ID。
+- [ ] **工具调用退回逻辑未实机验证**：某提供商不接受 `toolSpecifications` 时自动退回纯对话（只退一次），没有在真机上触发过。
+- [ ] **终端并发修复未实机验证**：`TerminalEmulator` 的锁、`snapshot()`、`Row.sync()` 只通过了并发单元测试，没有在设备上复现“运行 Linux 时 timeout”的原始场景。
+- [ ] **深浅色实时切换未实机验证**：移除 `configChanges` 的 `uiMode` 后，`recreate()` 会让 ViewPager2 回到第 1 页、抽屉状态重置，这个副作用没有在真机确认。
+- [ ] **MCP 弹窗**（删除自动启动开关 + 红色安全提示）、**错误日志页去掉级别识别**、**暗色图标颜色资源**均未实机验证；通知小图标由 SystemUI 加载，`@color/ainux_icon` 的 `-night` 限定符是否生效需要在真机通知栏确认。
+- [ ] 1.0.1 / 1.0.2 的遗留项仍然有效（PTY、rootfs 安装、proot 启动、USB gadget、Room 破坏性迁移、无 Gradle Wrapper、R8 未运行时验证等）。

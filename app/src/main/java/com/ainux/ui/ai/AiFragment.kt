@@ -1,12 +1,14 @@
 package com.ainux.ui.ai
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
-import androidx.core.view.GravityCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -15,21 +17,26 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ainux.R
 import com.ainux.ai.AiRepository
 import com.ainux.ai.TtsManager
+import com.ainux.core.SystemBars
+import com.ainux.ui.common.DrawerController
 import com.ainux.data.AinuxDatabase
 import com.ainux.data.SettingsRepository
 import com.ainux.data.entity.ConversationEntity
 import com.ainux.data.entity.MessageEntity
 import com.ainux.databinding.FragmentAiBinding
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
-@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+/**
+ * ChatGPT-web style chat: a centred conversation column, user bubbles on the right, plain assistant
+ * answers on the left, and a rounded composer at the bottom. The drawer keeps the conversation list.
+ */
 class AiFragment : Fragment() {
 
     private var _binding: FragmentAiBinding? = null
     private val binding get() = _binding!!
+
+    private lateinit var drawerCtl: DrawerController
 
     private lateinit var db: AinuxDatabase
     private lateinit var settings: SettingsRepository
@@ -37,7 +44,7 @@ class AiFragment : Fragment() {
     private var tts: TtsManager? = null
 
     private lateinit var conversationAdapter: ConversationAdapter
-    private val messageAdapter = MessageAdapter(::onMessageLongClick)
+    private val messageAdapter = MessageAdapter(::onMessageLongClick, ::onCopyText, ::onSpeakText)
 
     private var currentId: Long = -1L
     private var messageJob: Job? = null
@@ -56,13 +63,31 @@ class AiFragment : Fragment() {
         ai = AiRepository(context)
         tts = TtsManager(context)
 
+        SystemBars.apply(binding.composer, bottom = true)
+        drawerCtl = DrawerController(binding.drawerRoot, binding.drawerScrim)
+        SystemBars.applyToAppBar(binding.toolbar)
+        SystemBars.apply(binding.drawerRoot, top = true, bottom = true)
+        requireActivity().onBackPressedDispatcher.addCallback(
+            viewLifecycleOwner,
+            object : androidx.activity.OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    if (drawerCtl.isOpen) {
+                        drawerCtl.close()
+                    } else {
+                        isEnabled = false
+                        requireActivity().onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        )
+
         binding.messages.layoutManager = LinearLayoutManager(context).apply { stackFromEnd = true }
         binding.messages.adapter = messageAdapter
         binding.conversations.layoutManager = LinearLayoutManager(context)
         conversationAdapter = ConversationAdapter(::selectConversation, ::onConversationLongClick)
         binding.conversations.adapter = conversationAdapter
 
-        binding.toolbar.setNavigationOnClickListener { binding.drawer.openDrawer(GravityCompat.START) }
+        binding.toolbar.setNavigationOnClickListener { drawerCtl.open() }
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.action_tts) {
                 val next = !settings.ttsAuto.value
@@ -75,20 +100,18 @@ class AiFragment : Fragment() {
         updateTtsIcon()
 
         binding.newChat.setOnClickListener {
-            binding.drawer.closeDrawers()
+            drawerCtl.close()
             createConversation(getString(R.string.action_new_chat))
         }
         binding.btnSend.setOnClickListener { send() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    db.conversationDao().observeAll().collect { list ->
-                        if (currentId == -1L && list.isNotEmpty()) selectConversation(list.first())
-                        conversationAdapter.submit(list, currentId)
-                        binding.toolbar.title = list.firstOrNull { it.id == currentId }?.title
-                            ?: getString(R.string.tab_ai)
-                    }
+                db.conversationDao().observeAll().collect { list ->
+                    if (currentId == -1L && list.isNotEmpty()) selectConversation(list.first())
+                    conversationAdapter.submit(list, currentId)
+                    binding.toolbar.title = list.firstOrNull { it.id == currentId }?.title
+                        ?: getString(R.string.tab_ai)
                 }
             }
         }
@@ -103,7 +126,7 @@ class AiFragment : Fragment() {
     private fun selectConversation(conversation: ConversationEntity) {
         currentId = conversation.id
         binding.toolbar.title = conversation.title
-        binding.drawer.closeDrawers()
+        drawerCtl.close()
         observeMessages(conversation.id)
     }
 
@@ -112,7 +135,8 @@ class AiFragment : Fragment() {
         messageJob = viewLifecycleOwner.lifecycleScope.launch {
             db.messageDao().observeByConversation(id).collect { list ->
                 messageAdapter.submit(list)
-                if (list.isNotEmpty()) binding.messages.scrollToPosition(list.size - 1)
+                updateEmptyState()
+                scrollToEnd()
             }
         }
     }
@@ -129,11 +153,12 @@ class AiFragment : Fragment() {
         val text = binding.input.text?.toString()?.trim().orEmpty()
         if (text.isEmpty() || sending) return
         binding.input.setText("")
-        if (currentId == -1L) {
-            createConversation(text.take(20))
-            viewLifecycleOwner.lifecycleScope.launch { sendNow(text) }
-        } else {
-            viewLifecycleOwner.lifecycleScope.launch { sendNow(text) }
+        viewLifecycleOwner.lifecycleScope.launch {
+            if (currentId == -1L) {
+                currentId = db.conversationDao().insert(ConversationEntity(title = text.take(20)))
+                observeMessages(currentId)
+            }
+            sendNow(text)
         }
     }
 
@@ -141,18 +166,50 @@ class AiFragment : Fragment() {
         val id = currentId
         if (id == -1L) return
         sending = true
-        ai.send(id, text)
-            .onSuccess { answer ->
-                if (settings.ttsAuto.value) tts?.speak(answer)
-            }
-            .onFailure { error ->
-                Toast.makeText(requireContext(), getString(R.string.msg_error, error.message ?: ""), Toast.LENGTH_LONG).show()
-            }
+        binding.btnSend.isEnabled = false
+        messageAdapter.setTyping(true)
+        updateEmptyState()
+        scrollToEnd()
+        val result = ai.send(id, text)
+        messageAdapter.setTyping(false)
+        updateEmptyState()
         sending = false
+        binding.btnSend.isEnabled = true
+        result.onSuccess { answer ->
+            if (settings.ttsAuto.value) tts?.speak(answer)
+        }.onFailure { error ->
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.msg_error, error.message ?: ""),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun updateEmptyState() {
+        binding.emptyState.visibility =
+            if (messageAdapter.itemCount == 0) View.VISIBLE else View.GONE
+    }
+
+    private fun scrollToEnd() {
+        binding.messages.post {
+            val last = messageAdapter.itemCount - 1
+            if (last >= 0) binding.messages.scrollToPosition(last)
+        }
+    }
+
+    private fun onCopyText(text: String) {
+        val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Ainux", text))
+        Toast.makeText(requireContext(), R.string.msg_copied, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun onSpeakText(text: String) {
+        tts?.speak(text)
     }
 
     private fun onConversationLongClick(conversation: ConversationEntity) {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle(conversation.title)
             .setItems(arrayOf(getString(R.string.action_pin), getString(R.string.action_delete))) { _, which ->
                 viewLifecycleOwner.lifecycleScope.launch {
@@ -164,6 +221,7 @@ class AiFragment : Fragment() {
                             if (currentId == conversation.id) {
                                 currentId = -1L
                                 messageAdapter.submit(emptyList())
+                                updateEmptyState()
                             }
                         }
                     }
@@ -173,7 +231,7 @@ class AiFragment : Fragment() {
     }
 
     private fun onMessageLongClick(message: MessageEntity) {
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setItems(arrayOf(getString(R.string.action_pin), getString(R.string.action_delete))) { _, which ->
                 viewLifecycleOwner.lifecycleScope.launch {
                     when (which) {

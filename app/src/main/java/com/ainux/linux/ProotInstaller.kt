@@ -22,12 +22,12 @@ class ProotInstaller(private val context: Context) {
 
     fun isInstalled(): Boolean = prootBinary.exists() && prootBinary.canExecute()
 
-    suspend fun ensureInstalled(onProgress: (String) -> Unit = {}): Result<File> = withContext(Dispatchers.IO) {
+    suspend fun ensureInstalled(onProgress: (InstallProgress) -> Unit = {}): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
             if (isInstalled()) return@runCatching prootBinary
             val arch = DistroCatalog.arch()
             val base = "https://packages.termux.dev/apt/termux-main"
-            onProgress("读取软件源索引...")
+            onProgress(InstallProgress("读取软件源索引", -1, true))
             val index = http.newCall(Request.Builder().url("$base/dists/stable/main/binary-$arch/Packages").build())
                 .execute().use { resp ->
                     if (!resp.isSuccessful) throw IllegalStateException("软件源索引请求失败: ${resp.code}")
@@ -39,13 +39,13 @@ class ProotInstaller(private val context: Context) {
                 ?: throw IllegalStateException("软件源中未找到 libtalloc 包")
 
             for ((label, file) in listOf("proot" to prootDeb, "libtalloc" to tallocDeb)) {
-                onProgress("下载 $label...")
+                onProgress(InstallProgress("下载 $label", -1, true))
                 val tmp = File(context.cacheDir, "${label}.deb")
                 http.newCall(Request.Builder().url("$base/$file").build()).execute().use { resp ->
                     if (!resp.isSuccessful) throw IllegalStateException("下载 $label 失败: ${resp.code}")
                     tmp.outputStream().use { out -> resp.body!!.byteStream().copyTo(out) }
                 }
-                onProgress("解压 $label...")
+                onProgress(InstallProgress("解压 $label", -1, true))
                 tmp.inputStream().use { ArchiveExtractor.extractDeb(it, installRoot) }
                 tmp.delete()
             }

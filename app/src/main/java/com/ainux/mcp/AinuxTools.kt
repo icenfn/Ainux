@@ -3,7 +3,6 @@ package com.ainux.mcp
 import android.content.Context
 import com.ainux.data.AinuxDatabase
 import com.ainux.linux.LinuxManager
-import com.ainux.terminal.SessionManager
 import dev.langchain4j.agent.tool.ToolSpecification
 import dev.langchain4j.model.chat.request.json.JsonObjectSchema
 import org.json.JSONObject
@@ -24,9 +23,16 @@ class AinuxTools(context: Context) {
             description = "在当前运行的 Linux 中执行一条 shell 命令并返回输出",
             parameters = mapOf("command" to "要执行的 shell 命令"),
             handler = { args ->
-                val session = SessionManager.current()
-                    ?: return@McpTool "没有正在运行的 Linux 实例"
-                session.runAndCapture(args["command"]?.toString().orEmpty())
+                val command = args["command"]?.toString().orEmpty()
+                if (command.isBlank()) return@McpTool "参数 command 为空"
+                val instance = linux.running.value
+                    ?: db.linuxDao().listAll().firstOrNull()
+                    ?: return@McpTool "没有已安装的 Linux 实例"
+                val prefix = if (linux.running.value == null) "[未启动，使用已安装实例 ${instance.name}]\n" else ""
+                linux.runBatch(instance, command).fold(
+                    { prefix + it },
+                    { "执行失败: ${it.message}" }
+                )
             }
         ),
         McpTool(

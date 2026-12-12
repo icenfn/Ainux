@@ -1,13 +1,15 @@
 package com.ainux.ui.store
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.ainux.data.entity.LinuxInstanceEntity
+import com.ainux.R
 import com.ainux.databinding.ItemDistroBinding
 import com.ainux.databinding.ItemVersionBinding
 import com.ainux.linux.Distro
+import com.ainux.linux.DistroCatalog
 import com.ainux.linux.DistroVersion
 
 class DistroAdapter(
@@ -31,6 +33,12 @@ class DistroAdapter(
         val distro = items[position]
         holder.binding.name.text = distro.name
         holder.binding.summary.text = distro.summary
+        if (!distro.available || distro.versions.isEmpty()) {
+            holder.binding.versions.visibility = View.GONE
+            holder.binding.summary.text = holder.binding.root.context.getString(R.string.store_unavailable)
+            return
+        }
+        holder.binding.versions.visibility = View.VISIBLE
         holder.binding.versions.layoutManager = LinearLayoutManager(holder.binding.root.context)
         holder.binding.versions.adapter = VersionAdapter(distro, onInstall)
     }
@@ -52,7 +60,12 @@ class VersionAdapter(
 
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val version = items[position]
-        holder.binding.label.text = if (version.verified) version.label else "${version.label}（未验证）"
+        val context = holder.binding.root.context
+        holder.binding.label.text = version.label
+        holder.binding.arch.visibility = if (version.verified) View.GONE else View.VISIBLE
+        holder.binding.arch.text = context.getString(
+            R.string.store_version_unverified
+        ) + " · " + DistroCatalog.arch()
         holder.binding.btnInstall.setOnClickListener { onInstall(distro, version) }
     }
 

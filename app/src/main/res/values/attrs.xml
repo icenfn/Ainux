@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Card background of the ESPhub-style settings / store sections (surfaceVariant at 45% alpha). -->
+    <attr name="ainuxCardColor" format="color" />
+</resources>

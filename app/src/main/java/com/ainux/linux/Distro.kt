@@ -26,7 +26,9 @@ data class Distro(
     val summary: String,
     val versions: List<DistroVersion>,
     val loginShell: String,
-    val extraSettings: List<DistroSettingField>
+    val extraSettings: List<DistroSettingField>,
+    /** false when no usable image exists for the current architecture. */
+    val available: Boolean = versions.isNotEmpty()
 )
 
 /** Settings every distro understands. */
@@ -50,7 +52,8 @@ object DistroCatalog {
 
     fun distros(): List<Distro> {
         val arch = arch()
-        val ubuntuArch = when (arch) {
+        val verified = arch == "aarch64"
+        val debianArch = when (arch) {
             "aarch64" -> "arm64"
             "arm" -> "armhf"
             "x86_64" -> "amd64"
@@ -62,26 +65,47 @@ object DistroCatalog {
             "x86_64" -> "x86_64"
             else -> "x86"
         }
+        val voidArch = arch
+        val shell = listOf("/bin/bash", "/bin/sh", "/bin/zsh")
+
         return listOf(
             Distro(
                 id = "ubuntu",
                 name = "Ubuntu",
                 summary = "通用发行版，apt 软件源，适合日常命令行与开发",
+                loginShell = "/bin/bash",
                 versions = listOf(
                     DistroVersion(
-                        "24.04 LTS (noble)",
-                        "https://cloud-images.ubuntu.com/minimal/releases/noble/release/ubuntu-24.04-minimal-cloudimg-$ubuntuArch-root.tar.xz",
+                        "24.04 LTS · minimal (noble)",
+                        "https://cloud-images.ubuntu.com/minimal/releases/noble/release/ubuntu-24.04-minimal-cloudimg-$debianArch-root.tar.xz",
                         "xz",
-                        arch == "aarch64"
+                        verified
                     ),
                     DistroVersion(
-                        "22.04 LTS (jammy)",
-                        "https://partner-images.canonical.com/core/jammy/current/ubuntu-jammy-core-cloudimg-$ubuntuArch-root.tar.gz",
+                        "22.04 LTS · minimal (jammy)",
+                        "https://cloud-images.ubuntu.com/minimal/releases/jammy/release/ubuntu-22.04-minimal-cloudimg-$debianArch-root.tar.xz",
+                        "xz",
+                        verified
+                    ),
+                    DistroVersion(
+                        "20.04 LTS · minimal (focal)",
+                        "https://cloud-images.ubuntu.com/minimal/releases/focal/release/ubuntu-20.04-minimal-cloudimg-$debianArch-root.tar.xz",
+                        "xz",
+                        verified
+                    ),
+                    DistroVersion(
+                        "24.04 LTS · core (noble)",
+                        "https://partner-images.canonical.com/core/noble/current/ubuntu-noble-core-cloudimg-$debianArch-root.tar.gz",
                         "gz",
-                        arch == "aarch64"
+                        verified
+                    ),
+                    DistroVersion(
+                        "22.04 LTS · core (jammy)",
+                        "https://partner-images.canonical.com/core/jammy/current/ubuntu-jammy-core-cloudimg-$debianArch-root.tar.gz",
+                        "gz",
+                        verified
                     )
                 ),
-                loginShell = "/bin/bash",
                 extraSettings = listOf(
                     DistroSettingField(
                         "apt_mirror", "apt 镜像源", SettingKind.SELECT, "http://archive.ubuntu.com/ubuntu",
@@ -91,22 +115,59 @@ object DistroCatalog {
                             "https://mirrors.aliyun.com/ubuntu"
                         )
                     ),
-                    DistroSettingField("default_shell", "默认 shell", SettingKind.SELECT, "/bin/bash", listOf("/bin/bash", "/bin/sh", "/bin/zsh"))
+                    DistroSettingField("default_shell", "默认 shell", SettingKind.SELECT, "/bin/bash", shell)
+                )
+            ),
+            Distro(
+                id = "debian",
+                name = "Debian",
+                summary = "稳定为先，apt 软件源，nocloud 镜像开箱即用",
+                loginShell = "/bin/bash",
+                versions = listOf(
+                    DistroVersion(
+                        "12 (bookworm) · nocloud",
+                        "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-nocloud-$debianArch.tar.xz",
+                        "xz",
+                        verified
+                    ),
+                    DistroVersion(
+                        "11 (bullseye) · nocloud",
+                        "https://cloud.debian.org/images/cloud/bullseye/latest/debian-11-nocloud-$debianArch.tar.xz",
+                        "xz",
+                        verified
+                    )
+                ),
+                extraSettings = listOf(
+                    DistroSettingField(
+                        "apt_mirror", "apt 镜像源", SettingKind.SELECT, "http://deb.debian.org/debian",
+                        listOf(
+                            "http://deb.debian.org/debian",
+                            "https://mirrors.tuna.tsinghua.edu.cn/debian",
+                            "https://mirrors.aliyun.com/debian"
+                        )
+                    ),
+                    DistroSettingField("default_shell", "默认 shell", SettingKind.SELECT, "/bin/bash", shell)
                 )
             ),
             Distro(
                 id = "alpine",
                 name = "Alpine",
                 summary = "极小体积，apk 包管理，musl libc",
+                loginShell = "/bin/sh",
                 versions = listOf(
                     DistroVersion(
-                        "3.21",
+                        "3.22.1 · minirootfs",
+                        "https://dl-cdn.alpinelinux.org/alpine/v3.22/releases/$alpineDir/alpine-minirootfs-3.22.1-$alpineDir.tar.gz",
+                        "gz",
+                        verified
+                    ),
+                    DistroVersion(
+                        "3.21.3 · minirootfs",
                         "https://dl-cdn.alpinelinux.org/alpine/v3.21/releases/$alpineDir/alpine-minirootfs-3.21.3-$alpineDir.tar.gz",
                         "gz",
-                        arch == "aarch64"
+                        verified
                     )
                 ),
-                loginShell = "/bin/sh",
                 extraSettings = listOf(
                     DistroSettingField(
                         "apk_mirror", "apk 镜像源", SettingKind.SELECT, "https://dl-cdn.alpinelinux.org/alpine",
@@ -116,7 +177,32 @@ object DistroCatalog {
                             "https://mirrors.aliyun.com/alpine"
                         )
                     ),
-                    DistroSettingField("default_shell", "默认 shell", SettingKind.SELECT, "/bin/sh", listOf("/bin/sh", "/bin/bash", "/bin/zsh"))
+                    DistroSettingField("default_shell", "默认 shell", SettingKind.SELECT, "/bin/sh", shell)
+                )
+            ),
+            Distro(
+                id = "void",
+                name = "Void Linux",
+                summary = "runit 初始化，xbps 包管理，滚动更新",
+                loginShell = "/bin/sh",
+                versions = listOf(
+                    DistroVersion(
+                        "20250202 · ROOTFS",
+                        "https://repo-default.voidlinux.org/live/current/void-$voidArch-ROOTFS-20250202.tar.xz",
+                        "xz",
+                        verified
+                    )
+                ),
+                extraSettings = listOf(
+                    DistroSettingField(
+                        "xbps_mirror", "xbps 镜像源", SettingKind.SELECT, "https://repo-default.voidlinux.org",
+                        listOf(
+                            "https://repo-default.voidlinux.org",
+                            "https://mirrors.tuna.tsinghua.edu.cn/voidlinux",
+                            "https://mirrors.aliyun.com/voidlinux"
+                        )
+                    ),
+                    DistroSettingField("default_shell", "默认 shell", SettingKind.SELECT, "/bin/sh", shell)
                 )
             )
         )

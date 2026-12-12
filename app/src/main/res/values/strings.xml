@@ -65,7 +65,7 @@
     <string name="action_enable">启用</string>
     <string name="action_enabled">已启用</string>
     <string name="hint_config_name">配置名称</string>
-    <string name="hint_provider">提供商 / API 规范</string>
+    <string name="hint_provider">提供商</string>
     <string name="hint_base_url">Base URL</string>
     <string name="hint_api_key">API Key</string>
     <string name="hint_model">模型</string>
@@ -96,4 +96,62 @@
     <string name="msg_no_conversation">还没有对话，点击左上角新建</string>
     <string name="file_root">/</string>
     <string name="license_open">点击打开项目主页</string>
+
+    <!-- 错误日志 -->
+    <string name="error_log_title">错误日志</string>
+    <string name="msg_no_error_logs">暂无错误日志</string>
+    <string name="label_error_detail">错误详情</string>
+    <string name="label_refresh">刷新</string>
+    <string name="label_test_crash">测试崩溃</string>
+    <string name="action_clear_logs">清空日志</string>
+    <string name="action_copy">复制</string>
+    <string name="action_share">分享</string>
+    <string name="msg_copied">已复制到剪贴板</string>
+    <string name="msg_clear_confirm">确定清空全部错误日志？</string>
+    <string name="msg_test_crash">测试崩溃会在本地写入一条「闪退」日志，用于验证记录链路。\n\n确定继续吗？</string>
+    <string name="notif_channel_install">Linux 安装</string>
+    <string name="notif_channel_install_desc">显示 rootfs 下载与解压进度</string>
+    <string name="interactive_hint">交互程序运行中，输入将直接发送给它</string>
+    <string name="action_clear_screen">清屏</string>
+    <string name="action_copy_all">复制全部输出</string>
+    <string name="action_share_output">分享输出</string>
+    <string name="action_clear_queue">清空队列</string>
+    <string name="action_more">更多</string>
+    <string name="msg_no_model_configured">请先在「设置 → AI → 模型配置」中配置并启用模型</string>
+    <string name="hint_input_queue">输入命令，回车加入队列</string>
+    <string name="hint_input_raw">原生交互：输入直接发送给程序</string>
+    <string name="hint_input_nl">用自然语言描述要执行的操作</string>
+    <string name="msg_session_ended">会话已结束</string>
+    <string name="store_version_unverified">镜像地址未在当前架构上验证</string>
+    <string name="store_unavailable">该发行版暂无可用镜像</string>
+    <string name="store_progress_stage">%1$s · %2$d%%</string>
+    <string name="settings_mcp_service">MCP 服务</string>
+    <string name="settings_mcp_enable">启用 MCP 服务</string>
+    <string name="settings_mcp_addresses">访问地址</string>
+    <string name="settings_mcp_warning">MCP 服务不做身份校验，同一网络内的任何设备都可以操作本机 Linux。</string>
+    <string name="settings_mcp_summary">%1$s · 端口 %2$d</string>
+    <string name="hint_mcp_port">端口</string>
+    <string name="msg_port_invalid">端口需在 1024 - 65535 之间</string>
+    <string name="msg_port_applied">端口已更新为 %1$d</string>
+    <string name="action_error_log">错误日志</string>
+    <string name="action_close">关闭</string>
+    <string name="action_apply">应用</string>
+    <string name="font_preview_sample">ainux@android:~$ uname -a\nLinux ainux 6.1.0 aarch64 Android\nainux@android:~$ ls /\nbin  dev  etc  home  proc  root  sys  usr  var</string>
+    <string name="font_size_value">%1$d sp</string>
+    <string name="ai_empty_hint">有什么可以帮你？</string>
+    <string name="ai_typing">正在思考…</string>
+    <string name="ai_drawer_title">Ainux AI</string>
+    <string name="ai_history">历史对话</string>
+    <string name="action_speak">朗读</string>
+    <string name="ai_meta_tool">工具 · %1$s</string>
+    <string name="ai_meta_pinned">Ainux · 已置顶</string>
+    <string name="ai_meta_assistant">Ainux</string>
+
+    <!-- 模型配置 -->
+    <string name="hint_model_manual">该提供商没有模型列表接口，请手动填写模型名称</string>
+    <string name="msg_fill_base_url">请先填写接口地址</string>
+    <string name="msg_fill_api_key">请先填写 API Key</string>
+    <string name="msg_fill_model">请先填写模型名称</string>
+    <string name="msg_no_models">该接口没有返回任何模型</string>
+    <string name="msg_provider_unavailable">该提供商尚未接入，无法保存</string>
 </resources>

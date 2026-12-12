@@ -2,6 +2,7 @@ package com.ainux.mcp
 
 import android.content.Context
 import com.ainux.BuildConfig
+import com.ainux.data.SettingsRepository
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
@@ -17,12 +18,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import java.net.Inet4Address
+import java.net.NetworkInterface
 
 /**
  * MCP server backed by the official modelcontextprotocol/kotlin-sdk, served over Ktor CIO with the
- * Streamable HTTP transport at `/mcp`. It runs in every build variant.
+ * Streamable HTTP transport at `/mcp`. It runs in every build variant, binds 0.0.0.0 and requires
+ * no authentication (see [McpHost]).
  */
 class McpHostImpl(context: Context) : McpHost {
+
+    private val settings = SettingsRepository.get(context)
 
     @Volatile
     private var engine: EmbeddedServer<*, *>? = null
@@ -31,12 +37,32 @@ class McpHostImpl(context: Context) : McpHost {
 
     override val running: Boolean get() = engine != null
 
-    override val address: String? get() = if (running) endpoint() else null
+    override val port: Int get() = settings.mcpPort.value
+
+    override val address: String? get() = if (running) addresses().firstOrNull() else null
+
+    override fun addresses(): List<String> {
+        val port = settings.mcpPort.value
+        val result = linkedSetOf<String>()
+        runCatching {
+            NetworkInterface.getNetworkInterfaces().toList().forEach { nif ->
+                nif.inetAddresses.toList().forEach { address ->
+                    if (!address.isLoopbackAddress && address is Inet4Address) {
+                        result += "http://${address.hostAddress}:$port$PATH"
+                    }
+                }
+            }
+        }
+        if (result.isEmpty()) result += "http://127.0.0.1:$port$PATH"
+        return result.toList()
+    }
 
     override suspend fun start(tools: List<McpTool>): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             check(engine == null) { "MCP 服务已在运行" }
-            val server = embeddedServer(CIO, port = PORT, host = "0.0.0.0") {
+            val port = settings.mcpPort.value
+            require(port in 1024..65535) { "端口必须在 1024-65535 之间" }
+            val server = embeddedServer(CIO, port = port, host = "0.0.0.0") {
                 mcpStreamableHttp(path = PATH) {
                     Server(
                         serverInfo = Implementation(name = "Ainux", version = BuildConfig.VERSION_NAME),
@@ -50,7 +76,7 @@ class McpHostImpl(context: Context) : McpHost {
             }
             server.start(wait = false)
             engine = server
-            endpoint()
+            addresses().first()
         }
     }
 
@@ -58,8 +84,6 @@ class McpHostImpl(context: Context) : McpHost {
         engine?.stop(gracePeriodMillis = 500, timeoutMillis = 2_000)
         engine = null
     }
-
-    private fun endpoint(): String = "http://<设备IP>:$PORT$PATH"
 
     private fun Server.register(tool: McpTool) {
         val properties = buildJsonObject {
@@ -85,7 +109,6 @@ class McpHostImpl(context: Context) : McpHost {
     }
 
     private companion object {
-        const val PORT = 8080
         const val PATH = "/mcp"
     }
 }

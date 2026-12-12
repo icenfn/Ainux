@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.alibaba.android.arouter.facade.annotation.Route
 import com.ainux.R
 import com.ainux.core.Routes
+import com.ainux.core.SystemBars
 import com.ainux.data.AinuxDatabase
 import com.ainux.data.SettingsRepository
 import com.ainux.databinding.ActivityFileManagerBinding
@@ -31,8 +32,11 @@ class FileManagerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeController.applyColor(this, SettingsRepository.get(this).themeColor.value)
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivityFileManagerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBars.applyToAppBar(binding.toolbar)
+        SystemBars.apply(binding.list, bottom = true)
         binding.toolbar.setNavigationOnClickListener { onBackPressedDispatcher.onBackPressed() }
         binding.list.layoutManager = LinearLayoutManager(this)
         binding.list.adapter = adapter

@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.ainux.R
 import com.ainux.data.entity.ConversationEntity
 import com.ainux.databinding.ItemConversationBinding
 
@@ -31,8 +32,8 @@ class ConversationAdapter(
         val item = items[position]
         holder.binding.title.text = item.title
         holder.binding.pinIcon.visibility = if (item.pinned) View.VISIBLE else View.GONE
-        holder.binding.root.setBackgroundColor(
-            if (item.id == selectedId) 0x22000000 else 0x00000000
+        holder.binding.root.setBackgroundResource(
+            if (item.id == selectedId) R.drawable.bg_conversation else R.drawable.bg_conversation_clear
         )
         holder.binding.root.setOnClickListener { onClick(item) }
         holder.binding.root.setOnLongClickListener { onLongClick(item); true }

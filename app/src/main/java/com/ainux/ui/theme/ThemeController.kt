@@ -5,20 +5,27 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.ainux.R
 import com.ainux.data.SettingsRepository
 
-/** Eight built-in Material You colour seeds. Blue is the default (index 0). */
-data class ThemeColorOption(val key: String, val label: String, val overlayRes: Int, val preview: Int)
+/** One of the eight built-in Material You seeds. Blue is the default (index 0). */
+data class ThemeColorOption(val key: String, val label: String, val overlayRes: Int, val previewRes: Int)
 
+/**
+ * Theme mode + seed colour handling.
+ *
+ * The palettes themselves are generated offline by tools/gen_theme.py (a port of ESPhub's
+ * schemeFor), so a colour switch is a plain ThemeOverlay applied before the content view is
+ * inflated - no runtime palette maths and no Compose dependency.
+ */
 object ThemeController {
 
     val colors: List<ThemeColorOption> = listOf(
-        ThemeColorOption("blue", "蓝色", R.style.ThemeOverlay_Ainux_Blue, R.color.ainux_blue),
-        ThemeColorOption("green", "绿色", R.style.ThemeOverlay_Ainux_Green, R.color.ainux_green),
-        ThemeColorOption("purple", "紫色", R.style.ThemeOverlay_Ainux_Purple, R.color.ainux_purple),
-        ThemeColorOption("orange", "橙色", R.style.ThemeOverlay_Ainux_Orange, R.color.ainux_orange),
-        ThemeColorOption("red", "红色", R.style.ThemeOverlay_Ainux_Red, R.color.ainux_red),
-        ThemeColorOption("teal", "青色", R.style.ThemeOverlay_Ainux_Teal, R.color.ainux_teal),
-        ThemeColorOption("pink", "粉色", R.style.ThemeOverlay_Ainux_Pink, R.color.ainux_pink),
-        ThemeColorOption("yellow", "黄色", R.style.ThemeOverlay_Ainux_Yellow, R.color.ainux_yellow)
+        ThemeColorOption("blue", "蓝色", R.style.ThemeOverlay_Ainux_Blue, R.color.ainux_seed_blue),
+        ThemeColorOption("green", "绿色", R.style.ThemeOverlay_Ainux_Green, R.color.ainux_seed_green),
+        ThemeColorOption("violet", "紫色", R.style.ThemeOverlay_Ainux_Violet, R.color.ainux_seed_violet),
+        ThemeColorOption("pink", "粉色", R.style.ThemeOverlay_Ainux_Pink, R.color.ainux_seed_pink),
+        ThemeColorOption("red", "红色", R.style.ThemeOverlay_Ainux_Red, R.color.ainux_seed_red),
+        ThemeColorOption("orange", "橙色", R.style.ThemeOverlay_Ainux_Orange, R.color.ainux_seed_orange),
+        ThemeColorOption("amber", "琥珀", R.style.ThemeOverlay_Ainux_Amber, R.color.ainux_seed_amber),
+        ThemeColorOption("teal", "青色", R.style.ThemeOverlay_Ainux_Teal, R.color.ainux_seed_teal)
     )
 
     val modes: List<Pair<Int, String>> = listOf(
@@ -42,4 +49,6 @@ object ThemeController {
         val option = colors.getOrNull(colorIndex) ?: colors.first()
         activity.theme.applyStyle(option.overlayRes, true)
     }
+
+    fun labelOf(colorIndex: Int): String = (colors.getOrNull(colorIndex) ?: colors.first()).label
 }

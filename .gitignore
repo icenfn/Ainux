@@ -1,4 +1,16 @@
+# 构建产物与本地环境
+build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+*.zip
 
-keystore.properties
-*.jks
-*.keystore
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Keystore (敏感信息，不要提交)
+keystore/

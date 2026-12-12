@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.alibaba.android.arouter.launcher.ARouter
 import com.ainux.core.Routes
+import com.ainux.core.SystemBars
 import com.ainux.data.SettingsRepository
 import com.ainux.databinding.ActivityMainBinding
 import com.ainux.ui.ai.AiFragment
@@ -24,8 +25,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeController.applyColor(this, SettingsRepository.get(this).themeColor.value)
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBars.apply(binding.bottomNav, bottom = true)
+        SystemBars.consumeBottom(binding.pager)
 
         binding.pager.adapter = PagerAdapter()
         binding.pager.isUserInputEnabled = true

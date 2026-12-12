@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Icons that are rendered outside the app theme (notification small icons are drawn by SystemUI)
+      cannot resolve ?attr/*, so they use this colour resource. The values-night variant keeps them
+      readable in dark mode instead of staying hard-coded black.
+    -->
+    <color name="ainux_icon">#FF43464C</color>
+</resources>

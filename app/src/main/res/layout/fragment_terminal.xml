@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/drawer"
     android:layout_width="match_parent"
@@ -26,27 +26,39 @@
 
                 <ImageButton
                     android:id="@+id/btnStop"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/action_stop"
-                    android:src="@drawable/ic_stop" />
+                    android:src="@drawable/ic_stop"
+                    android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/btnRestart"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/action_restart"
-                    android:src="@drawable/ic_restart_alt" />
+                    android:src="@drawable/ic_restart_alt"
+                    android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/btnFiles"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/action_files"
-                    android:src="@drawable/ic_folder" />
+                    android:src="@drawable/ic_folder"
+                    android:visibility="gone" />
+
+                <ImageButton
+                    android:id="@+id/btnMore"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/action_more"
+                    android:src="@drawable/ic_more_vert"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.appbar.MaterialToolbar>
 
@@ -113,8 +125,24 @@
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:background="?attr/colorSurfaceVariant"
-                    android:padding="8dp" />
+                    android:background="@color/ainux_terminal_bg"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp" />
+
+                <TextView
+                    android:id="@+id/interactiveHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/ainuxCardColor"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp"
+                    android:text="@string/interactive_hint"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/queueStatus"
@@ -125,11 +153,29 @@
                     android:paddingTop="4dp"
                     android:textAppearance="?attr/textAppearanceLabelSmall" />
 
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/specialKeys"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="8dp">
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="8dp">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnMode"
@@ -143,7 +189,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="@string/hint_command"
+                        android:hint="@string/hint_input_queue"
                         android:imeOptions="actionSend"
                         android:inputType="text"
                         android:maxLines="3" />
@@ -160,7 +206,18 @@
         </FrameLayout>
     </LinearLayout>
 
-    <LinearLayout
+        <View
+        android:id="@+id/drawerScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/ainux_drawer_scrim"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone" />
+
+<LinearLayout
+        android:id="@+id/drawerRoot"
+        android:elevation="8dp"
         android:layout_width="300dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
@@ -204,4 +261,4 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
     </LinearLayout>
-</androidx.drawerlayout.widget.DrawerLayout>
+</FrameLayout>

@@ -31,8 +31,9 @@ class AiRepository(context: Context) {
         db.conversationDao().touch(conversationId)
 
         val config = db.modelConfigDao().active() ?: throw IllegalStateException("请先在「设置 > AI > 模型配置」中配置并启用模型")
+        val provider = ModelProvider.of(config.provider)
         val apiKey = secure.apiKey(config.id)
-        if (apiKey.isBlank()) throw IllegalStateException("未填写该模型的 API Key")
+        if (provider.requiresKey && apiKey.isBlank()) throw IllegalStateException("未填写该模型的 ${provider.keyLabel}")
         val model = llm.chatModel(config, apiKey)
 
         val history = db.messageDao().listByConversation(conversationId)
@@ -48,13 +49,21 @@ class AiRepository(context: Context) {
 
         var answer = ""
         var rounds = 0
+        var useTools = true
         while (rounds < 6) {
             rounds++
             val request = ChatRequest.builder()
                 .messages(messages)
-                .toolSpecifications(tools.specifications())
+                .apply { if (useTools) toolSpecifications(tools.specifications()) }
                 .build()
-            val aiMessage = model.chat(request).aiMessage()
+            val aiMessage = try {
+                model.chat(request).aiMessage()
+            } catch (error: Exception) {
+                // Not every provider accepts tool specifications; retry once as plain chat.
+                if (!useTools) throw error
+                useTools = false
+                continue
+            }
             if (!aiMessage.hasToolExecutionRequests()) {
                 answer = aiMessage.text().orEmpty()
                 break
@@ -79,11 +88,19 @@ class AiRepository(context: Context) {
         answer
     }
 
+    /** True when a model is configured, enabled and usable (keyless providers need no key). */
+    suspend fun hasActiveModel(): Boolean = runCatching {
+        val config = db.modelConfigDao().active() ?: return@runCatching false
+        val provider = ModelProvider.of(config.provider)
+        provider.available && (!provider.requiresKey || secure.apiKey(config.id).isNotBlank())
+    }.getOrDefault(false)
+
     /** Natural language to a single shell command, used by the terminal input box. */
     suspend fun toCommand(naturalLanguage: String): Result<String> = runCatching {
         val config = db.modelConfigDao().active() ?: throw IllegalStateException("未配置模型")
+        val provider = ModelProvider.of(config.provider)
         val apiKey = secure.apiKey(config.id)
-        if (apiKey.isBlank()) throw IllegalStateException("未填写 API Key")
+        if (provider.requiresKey && apiKey.isBlank()) throw IllegalStateException("未填写 ${provider.keyLabel}")
         val model = llm.chatModel(config, apiKey)
         // langchain4j-kotlin request DSL
         val request = chatRequest {

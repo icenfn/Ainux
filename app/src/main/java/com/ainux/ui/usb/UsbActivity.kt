@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.alibaba.android.arouter.facade.annotation.Route
 import com.ainux.R
 import com.ainux.core.Routes
+import com.ainux.core.SystemBars
 import com.ainux.data.SettingsRepository
 import com.ainux.databinding.ActivityUsbBinding
 import com.ainux.databinding.ItemLineBinding
@@ -34,8 +35,11 @@ class UsbActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeController.applyColor(this, SettingsRepository.get(this).themeColor.value)
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivityUsbBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SystemBars.applyToAppBar(binding.toolbar)
+        SystemBars.apply(binding.root, bottom = true)
         usb = UsbSerialManager(this)
 
         binding.toolbar.setNavigationOnClickListener { finish() }

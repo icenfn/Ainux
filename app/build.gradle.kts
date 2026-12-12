@@ -26,8 +26,8 @@ android {
         applicationId = "com.ainux"
         minSdk = 29
         targetSdk = 35
-        versionCode = 10000
-        versionName = "1.0.0"
+        versionCode = 10003
+        versionName = "1.0.3"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -101,6 +101,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp-android:5.1.0")
     configurations.all {
         exclude(group = "com.squareup.okhttp3", module = "okhttp-jvm")
+        // java.net.http does not exist on Android; every langchain4j module must use the OkHttp client.
+        exclude(group = "dev.langchain4j", module = "langchain4j-http-client-jdk")
     }
 
     implementation("dev.langchain4j:langchain4j-kotlin:1.25.0-beta35")
@@ -110,6 +112,14 @@ dependencies {
         exclude(group = "dev.langchain4j", module = "langchain4j-http-client-jdk")
     }
     implementation("dev.langchain4j:langchain4j-http-client-okhttp:1.25.0-beta35")
+    // Additional providers of the model configuration page. They all use the OkHttp client because
+    // langchain4j-http-client-jdk is excluded above (java.net.http does not exist on Android).
+    implementation("dev.langchain4j:langchain4j-anthropic:1.25.0")
+    implementation("dev.langchain4j:langchain4j-mistral-ai:1.25.0")
+    implementation("dev.langchain4j:langchain4j-ollama:1.25.0")
+    implementation("dev.langchain4j:langchain4j-local-ai:1.25.0-beta35")
+    implementation("dev.langchain4j:langchain4j-hugging-face:1.25.0-beta35")
+    implementation("dev.langchain4j:langchain4j-community-zhipu-ai:1.25.0-beta35")
 
     // rootfs / .deb extraction without relying on a host tar binary
     implementation("org.apache.commons:commons-compress:1.27.1")

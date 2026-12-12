@@ -12,6 +12,7 @@ object Routes {
     const val MODEL_CONFIG = "/model/config"
     const val FILE_MANAGER = "/files/manager"
     const val USB = "/usb/main"
+    const val ERROR_LOG = "/diagnostics/errorlog"
 
     const val KEY_INSTANCE_ID = "instanceId"
     const val KEY_PATH = "path"
