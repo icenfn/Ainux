@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ainux" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">?attr/colorSurface</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.Ainux.Dialog" parent="Theme.Material3.DayNight.Dialog.Alert" />
+    <style name="ThemeOverlay.Ainux.Blue" parent="">
+        <item name="colorPrimary">@color/ainux_blue_dark</item>
+        <item name="colorOnPrimary">@color/ainux_blue_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_blue_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_blue_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_blue_dark</item>
+        <item name="colorOnSecondary">@color/ainux_blue_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_blue_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_blue_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Green" parent="">
+        <item name="colorPrimary">@color/ainux_green_dark</item>
+        <item name="colorOnPrimary">@color/ainux_green_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_green_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_green_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_green_dark</item>
+        <item name="colorOnSecondary">@color/ainux_green_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_green_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_green_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Purple" parent="">
+        <item name="colorPrimary">@color/ainux_purple_dark</item>
+        <item name="colorOnPrimary">@color/ainux_purple_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_purple_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_purple_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_purple_dark</item>
+        <item name="colorOnSecondary">@color/ainux_purple_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_purple_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_purple_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Orange" parent="">
+        <item name="colorPrimary">@color/ainux_orange_dark</item>
+        <item name="colorOnPrimary">@color/ainux_orange_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_orange_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_orange_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_orange_dark</item>
+        <item name="colorOnSecondary">@color/ainux_orange_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_orange_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_orange_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Red" parent="">
+        <item name="colorPrimary">@color/ainux_red_dark</item>
+        <item name="colorOnPrimary">@color/ainux_red_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_red_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_red_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_red_dark</item>
+        <item name="colorOnSecondary">@color/ainux_red_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_red_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_red_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Teal" parent="">
+        <item name="colorPrimary">@color/ainux_teal_dark</item>
+        <item name="colorOnPrimary">@color/ainux_teal_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_teal_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_teal_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_teal_dark</item>
+        <item name="colorOnSecondary">@color/ainux_teal_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_teal_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_teal_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Pink" parent="">
+        <item name="colorPrimary">@color/ainux_pink_dark</item>
+        <item name="colorOnPrimary">@color/ainux_pink_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_pink_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_pink_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_pink_dark</item>
+        <item name="colorOnSecondary">@color/ainux_pink_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_pink_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_pink_dark_on_container</item>
+    </style>
+    <style name="ThemeOverlay.Ainux.Yellow" parent="">
+        <item name="colorPrimary">@color/ainux_yellow_dark</item>
+        <item name="colorOnPrimary">@color/ainux_yellow_on_container</item>
+        <item name="colorPrimaryContainer">@color/ainux_yellow_dark_container</item>
+        <item name="colorOnPrimaryContainer">@color/ainux_yellow_dark_on_container</item>
+        <item name="colorSecondary">@color/ainux_yellow_dark</item>
+        <item name="colorOnSecondary">@color/ainux_yellow_on_container</item>
+        <item name="colorSecondaryContainer">@color/ainux_yellow_dark_container</item>
+        <item name="colorOnSecondaryContainer">@color/ainux_yellow_dark_on_container</item>
+    </style>
+</resources>

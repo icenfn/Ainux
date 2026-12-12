@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
+
+    <application
+        android:name=".AinuxApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:requestLegacyExternalStorage="false"
+        android:theme="@style/Theme.Ainux">
+
+        <activity android:name=".ui.MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity android:name=".ui.store.LinuxStoreActivity" android:exported="false" />
+        <activity android:name=".ui.linux.LinuxSettingsActivity" android:exported="false" />
+        <activity android:name=".ui.license.LicenseActivity" android:exported="false" />
+        <activity android:name=".ui.model.ModelConfigActivity" android:exported="false" />
+        <activity android:name=".ui.files.FileManagerActivity" android:exported="false" />
+        <activity android:name=".ui.usb.UsbActivity" android:exported="false" />
+
+        <service android:name=".terminal.TerminalService" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Persistent interactive Linux shell session" />
+        </service>
+        <service android:name=".usb.UsbSerialService" android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="USB serial port data transfer" />
+        </service>
+
+        <!-- ARouter 1.5.2 still ships support-library metadata; jetifier rewrites it. -->
+        <meta-data android:name="com.alibaba.android.arouter" android:value="true" />
+    </application>
+</manifest>
