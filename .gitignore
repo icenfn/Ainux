@@ -12,5 +12,4 @@ local.properties
 *.iml
 .DS_Store
 
-# Keystore (敏感信息，不要提交)
-keystore/
+
