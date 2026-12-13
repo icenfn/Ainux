@@ -23,6 +23,9 @@ jobs:
     name: 构建 release APK 并运行单元测试
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # 密钥不能直接出现在 step 的 if 条件里，先提升到 job 环境变量再判断。
+      KEYSTORE_BASE64: ${{ secrets.AINUX_KEYSTORE_BASE64 }}
 
     steps:
       - name: 检出源码
@@ -64,9 +67,8 @@ jobs:
 
       # 可选：仓库里配置了签名密钥才执行；没有就产出未签名 APK。
       - name: 写入签名配置（可选）
-        if: ${{ secrets.AINUX_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
         env:
-          KEYSTORE_BASE64: ${{ secrets.AINUX_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.AINUX_STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.AINUX_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.AINUX_KEY_PASSWORD }}
