@@ -16,10 +16,12 @@ enum class ProviderKind {
 enum class ModelListKind { OPENAI, ANTHROPIC, OLLAMA, ZHIPU, NONE }
 
 /**
- * One entry of the provider picker.
+ * One entry of the model provider picker.
  *
- * [available] is false for the langchain4j providers Ainux does not wire up yet: they stay visible
- * so the list matches langchain4j, but the dialog shows [note] and refuses to save them.
+ * [available] is false for the langchain4j providers Ainux does not wire up yet. They stay in [all]
+ * so the list still mirrors langchain4j (and a stale saved config can still be recognised by
+ * [LlmClient]), but only [selectable] entries are shown in the picker, so `（未接入）` never
+ * reaches the UI.
  */
 data class ModelProvider(
     val id: String,
@@ -135,6 +137,9 @@ data class ModelProvider(
                 note = "需要 DashScope 原生协议，暂未接入；请改用兼容模式"
             )
         )
+
+        /** Providers the app can actually talk to; the picker only ever shows these. */
+        val selectable: List<ModelProvider> = all.filter { it.available }
 
         fun of(id: String): ModelProvider = all.firstOrNull { it.id == id } ?: all.first()
     }

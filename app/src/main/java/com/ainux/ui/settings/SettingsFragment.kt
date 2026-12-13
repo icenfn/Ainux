@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
-import android.widget.Toast
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -199,18 +198,16 @@ class SettingsFragment : Fragment() {
         sheet.port.setText(host.port.toString())
         sheet.switchRunning.setOnCheckedChangeListener { _, checked ->
             viewLifecycleOwner.lifecycleScope.launch {
+                var failure: Throwable? = null
                 if (checked) {
-                    val result = host.start(AinuxTools(requireContext()).tools)
-                    result.onFailure { toast(it.message ?: getString(R.string.msg_error, "MCP")) }
+                    host.start(AinuxTools(requireContext()).tools).onFailure { failure = it }
                 } else {
                     host.stop()
                 }
                 refresh()
+                // Surface the failure inline instead of a toast while the sheet is open.
+                failure?.let { sheet.status.text = it.message ?: getString(R.string.msg_error, "MCP") }
             }
-        }
-        sheet.btnErrorLog.setOnClickListener {
-            dialog.dismiss()
-            navigate(Routes.ERROR_LOG)
         }
         sheet.btnClose.setOnClickListener { dialog.dismiss() }
         dialog.setOnDismissListener {
@@ -223,10 +220,7 @@ class SettingsFragment : Fragment() {
 
     private fun applyPort(raw: String) {
         val port = raw.trim().toIntOrNull()
-        if (port == null || port !in 1024..65535) {
-            if (raw.isNotBlank()) toast(getString(R.string.msg_port_invalid))
-            return
-        }
+        if (port == null || port !in 1024..65535) return
         if (port == settings.mcpPort.value) return
         settings.setMcpPort(port)
         val host = AinuxApp.instance.mcpHost
@@ -235,7 +229,6 @@ class SettingsFragment : Fragment() {
                 host.stop()
                 host.start(AinuxTools(requireContext()).tools)
             }
-            toast(getString(R.string.msg_port_applied, port))
         }
     }
 
@@ -373,10 +366,6 @@ class SettingsFragment : Fragment() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
-
-    private fun toast(message: String) {
-        Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
-    }
 
     private fun navigate(route: String) {
         ARouter.getInstance().build(route).navigation()

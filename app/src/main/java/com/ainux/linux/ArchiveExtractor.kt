@@ -1,7 +1,6 @@
 package com.ainux.linux
 
 import android.system.Os
-import org.apache.commons.compress.archivers.ar.ArArchiveInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream
@@ -75,21 +74,4 @@ object ArchiveExtractor {
     }
 
     private fun isSymlink(file: File): Boolean = runCatching { Os.lstat(file.absolutePath).st_mode and 0xF000 == 0xA000 }.getOrDefault(false)
-
-    /** Extracts the `data.tar.*` payload of a Debian package into [targetDir]. */
-    fun extractDeb(input: InputStream, targetDir: File) {
-        if (!targetDir.exists()) targetDir.mkdirs()
-        ArArchiveInputStream(BufferedInputStream(input)).use { ar ->
-            var entry = ar.nextEntry
-            while (entry != null) {
-                val name = entry.name
-                if (name.startsWith("data.tar")) {
-                    extractTar(ar, compressionOf(name), targetDir)
-                    return
-                }
-                entry = ar.nextEntry
-            }
-        }
-        throw IllegalStateException("data.tar payload not found in package")
-    }
 }

@@ -21,6 +21,8 @@ ksp {
 android {
     namespace = "com.ainux"
     compileSdk = 35
+    // The bundled proot binaries are arm64-v8a only, so the whole app is built for that ABI.
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.ainux"
@@ -28,6 +30,14 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
+
+        ndk { abiFilters += "arm64-v8a" }
+    }
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -64,6 +74,18 @@ android {
     }
     buildFeatures { viewBinding = true; buildConfig = true }
     packaging {
+        jniLibs {
+            // proot, its loader and its dependencies are executed as host processes, so they must
+            // be extracted to nativeLibraryDir at install time (Android 10+ W^X). The prebuilt
+            // ELF files are already stripped; do not let AGP rewrite them.
+            useLegacyPackaging = true
+            keepDebugSymbols += setOf(
+                "**/libproot.so",
+                "**/libprootloader.so",
+                "**/libtalloc.so",
+                "**/libandroid-shmem.so"
+            )
+        }
         resources.excludes += setOf(
             "META-INF/*.kotlin_module", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*",
             "META-INF/INDEX.LIST", "META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA",

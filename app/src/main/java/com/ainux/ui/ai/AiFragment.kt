@@ -18,6 +18,8 @@ import com.ainux.R
 import com.ainux.ai.AiRepository
 import com.ainux.ai.TtsManager
 import com.ainux.core.SystemBars
+import com.ainux.core.diagnostics.ErrorLogStore
+import com.ainux.core.diagnostics.LogLevel
 import com.ainux.ui.common.DrawerController
 import com.ainux.data.AinuxDatabase
 import com.ainux.data.SettingsRepository
@@ -178,11 +180,17 @@ class AiFragment : Fragment() {
         result.onSuccess { answer ->
             if (settings.ttsAuto.value) tts?.speak(answer)
         }.onFailure { error ->
-            Toast.makeText(
-                requireContext(),
-                getString(R.string.msg_error, error.message ?: ""),
-                Toast.LENGTH_LONG
-            ).show()
+            // Record the real cause for the diagnostics page, then answer with a fixed message
+            // instead of a toast so the failure stays in the conversation.
+            ErrorLogStore.log(requireContext(), LogLevel.Error, "AI 对话", error.message ?: "请求失败", error)
+            db.messageDao().insert(
+                MessageEntity(
+                    conversationId = id,
+                    role = AiRepository.ROLE_ASSISTANT,
+                    content = getString(R.string.ai_error_reply)
+                )
+            )
+            db.conversationDao().touch(id)
         }
     }
 

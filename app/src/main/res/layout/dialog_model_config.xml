@@ -32,17 +32,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
-        <TextView
-            android:id="@+id/providerNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="?attr/colorError"
-            android:visibility="gone"
-            tools:text="需要 Cohere 客户端，暂未接入"
-            xmlns:tools="http://schemas.android.com/tools" />
-
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/baseUrlLayout"
             android:layout_width="match_parent"

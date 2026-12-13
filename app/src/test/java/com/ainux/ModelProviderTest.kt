@@ -43,6 +43,13 @@ class ModelProviderTest {
     }
 
     @Test
+    fun thePickerOnlyOffersProvidersAinuxCanTalkTo() {
+        assertEquals(ModelProvider.all.filter { it.available }, ModelProvider.selectable)
+        assertTrue(ModelProvider.selectable.none { !it.available })
+        assertTrue(ModelProvider.selectable.isNotEmpty())
+    }
+
+    @Test
     fun onlyLocalProvidersWorkWithoutAKey() {
         val keyless = ModelProvider.all.filter { !it.requiresKey }.map { it.id }.toSet()
         assertEquals(setOf("ollama", "localai"), keyless)

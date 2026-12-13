@@ -15,8 +15,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.BufferedWriter
+import java.io.Closeable
 import java.io.File
+import java.io.InputStream
 import java.io.InputStreamReader
+import java.io.OutputStream
 import java.io.OutputStreamWriter
 import java.util.concurrent.atomic.AtomicLong
 
@@ -30,7 +33,11 @@ data class QueuedCommand(
 )
 
 /**
- * A single long running shell process (one Linux instance) driven through pipes.
+ * A single long running shell process (one Linux instance) driven through a pseudo terminal.
+ *
+ * The child is started by `ainux_pty.c` with `forkpty`, so it has a real tty: interactive programs,
+ * line editing, Ctrl+C and job control all behave normally. When the native library is unavailable
+ * (JVM tests, an ABI without a bundled proot) the session falls back to plain pipes.
  *
  * Commands submitted in input-box mode are queued and executed strictly in order: while command
  * `a` is still running, `b` and `c` can already be appended to the queue. Every queued command is
@@ -38,7 +45,7 @@ data class QueuedCommand(
  * (vim, top, ...) never receives the marker as input. The marker line and its echo are filtered
  * out of the output.
  *
- * Raw mode writes straight to stdin, which is what interactive programs need; the session also
+ * Raw mode writes straight to the pty, which is what interactive programs need; the session also
  * switches to raw behaviour automatically while the alternate screen buffer is active.
  */
 class TerminalSession(
@@ -48,6 +55,8 @@ class TerminalSession(
     private val env: Map<String, String>,
     private val workDir: File,
     private val scope: CoroutineScope,
+    private val rows: Int = 40,
+    private val columns: Int = 100,
     private val onCommandFinished: (String, Int, Long) -> Unit = { _, _, _ -> }
 ) {
 
@@ -57,7 +66,7 @@ class TerminalSession(
     private val cancelled = java.util.Collections.synchronizedSet(mutableSetOf<Long>())
     private val held = StringBuilder()
 
-    val emulator = TerminalEmulator()
+    val emulator = TerminalEmulator(columns = columns, screenRows = rows)
 
     private val _lines = MutableStateFlow<List<TerminalLine>>(emptyList())
     val lines: StateFlow<List<TerminalLine>> = _lines.asStateFlow()
@@ -75,7 +84,7 @@ class TerminalSession(
     val interactive: StateFlow<Boolean> = combine(_rawMode, emulator.altScreen) { raw, alt -> raw || alt }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
-    private var process: Process? = null
+    private var backend: SessionBackend? = null
     private var writer: BufferedWriter? = null
 
     /** Serialises writes to the shell stdin: the queue, raw mode and keystrokes all write. */
@@ -93,27 +102,43 @@ class TerminalSession(
 
     fun start() {
         if (_running.value) return
+        val started = openBackend()
+        backend = started
+        writer = BufferedWriter(OutputStreamWriter(started.stdin, Charsets.UTF_8))
+        _running.value = true
+        appendSystemLine("[Ainux] 会话已启动：$title")
+        if (started is PipeBackend) {
+            appendSystemLine("[Ainux] 原生 PTY 不可用，已回退到管道模式（交互程序不可用）")
+        }
+        readerJob = scope.launch(Dispatchers.IO) { readLoop(started) }
+        executorJob = scope.launch(Dispatchers.IO) { executeLoop() }
+        publisherJob = scope.launch(Dispatchers.IO) { publishLoop() }
+    }
+
+    /**
+     * Prefers the native pty. Pipes are only a fallback: proot still runs, but programs that need a
+     * terminal (vim, top, ssh, ...) misbehave.
+     */
+    private fun openBackend(): SessionBackend {
+        NativePty.open(command, env, workDir.absolutePath, rows, columns)?.let { return PtyBackend(it) }
         val builder = ProcessBuilder(command)
             .directory(workDir)
             .redirectErrorStream(true)
         builder.environment().putAll(env)
-        val started = builder.start()
-        process = started
-        writer = BufferedWriter(OutputStreamWriter(started.outputStream))
-        _running.value = true
-        appendSystemLine("[Ainux] 会话已启动：$title")
-        readerJob = scope.launch(Dispatchers.IO) { readLoop(started) }
-        executorJob = scope.launch(Dispatchers.IO) { executeLoop() }
-        publisherJob = scope.launch(Dispatchers.IO) { publishLoop() }
+        return PipeBackend(builder.start())
     }
 
     fun setRawMode(enabled: Boolean) {
         _rawMode.value = enabled
     }
 
-    private suspend fun readLoop(process: Process) {
+    fun resize(rows: Int, columns: Int) {
+        (backend as? PtyBackend)?.resize(rows, columns)
+    }
+
+    private suspend fun readLoop(backend: SessionBackend) {
         runCatching {
-            val reader = InputStreamReader(process.inputStream, Charsets.UTF_8)
+            val reader = InputStreamReader(backend.stdout, Charsets.UTF_8)
             val buffer = CharArray(8192)
             while (true) {
                 val read = reader.read(buffer)
@@ -125,9 +150,11 @@ class TerminalSession(
             emulator.write(held.toString())
             held.setLength(0)
         }
-        _running.value = false
-        appendSystemLine("[Ainux] 会话已结束")
-        currentDone?.complete(-1)
+        val code = runCatching { backend.waitFor() }.getOrDefault(-1)
+        val wasRunning = _running.compareAndSet(expect = true, update = false)
+        if (wasRunning) appendSystemLine("[Ainux] 会话已结束（退出码 $code）")
+        currentDone?.complete(code)
+        runCatching { backend.close() }
     }
 
     /**
@@ -189,10 +216,12 @@ class TerminalSession(
             }
             delay(70)
         }
-        runCatching {
-            publishedRevision = emulator.revision
-            _lines.value = emulator.lines()
-        }
+        runCatching { publishSnapshot() }
+    }
+
+    private fun publishSnapshot() {
+        publishedRevision = emulator.revision
+        _lines.value = emulator.lines()
     }
 
     private suspend fun executeLoop() {
@@ -254,7 +283,7 @@ class TerminalSession(
         _queue.update { list -> list.filter { it.state != CommandState.PENDING } }
     }
 
-    /** Raw mode: writes straight to the shell stdin without queueing or completion markers. */
+    /** Raw mode: writes straight to the pty without queueing or completion markers. */
     fun sendRaw(text: String) {
         runCatching {
             synchronized(writeLock) {
@@ -281,7 +310,7 @@ class TerminalSession(
 
     fun appendSystemLine(message: String) {
         emulator.write("\u001B[0m$message\r\n")
-        publishedRevision = -1L
+        runCatching { publishSnapshot() }
     }
 
     fun clear() {
@@ -293,8 +322,10 @@ class TerminalSession(
     fun plainText(): String = emulator.plainText()
 
     fun stop() {
+        val current = backend ?: return
         runCatching { synchronized(writeLock) { writer?.close() } }
-        runCatching { process?.destroy() }
+        runCatching { current.terminate() }
+        runCatching { current.close() }
         readerJob?.cancel()
         executorJob?.cancel()
         publisherJob?.cancel()
@@ -306,5 +337,71 @@ class TerminalSession(
 
     private fun updateState(id: Long, transform: (QueuedCommand) -> QueuedCommand) {
         _queue.update { list -> list.map { if (it.id == id) transform(it) else it } }
+    }
+}
+
+/** The byte streams a [TerminalSession] talks to; implemented by a pty or by pipe fallback. */
+private interface SessionBackend : Closeable {
+    val stdin: OutputStream
+    val stdout: InputStream
+    fun waitFor(): Int
+    fun terminate()
+}
+
+private class PtyBackend(private val pty: NativePty) : SessionBackend {
+
+    override val stdout: InputStream = object : InputStream() {
+        private val single = ByteArray(1)
+
+        override fun read(): Int {
+            val count = pty.read(single, 0, 1)
+            return if (count <= 0) -1 else single[0].toInt() and 0xFF
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            if (length == 0) return 0
+            while (true) {
+                val count = pty.read(buffer, offset, length)
+                if (count == NativePty.READ_TIMEOUT) {
+                    if (!pty.isOpen) return -1
+                    continue
+                }
+                return if (count <= 0) -1 else count
+            }
+        }
+    }
+
+    override val stdin: OutputStream = object : OutputStream() {
+        override fun write(value: Int) = write(byteArrayOf(value.toByte()), 0, 1)
+
+        override fun write(buffer: ByteArray, offset: Int, length: Int) {
+            var written = 0
+            while (written < length) {
+                val count = pty.write(buffer, offset + written, length - written)
+                if (count <= 0) break
+                written += count
+            }
+        }
+    }
+
+    fun resize(rows: Int, columns: Int) = pty.resize(rows, columns)
+
+    override fun waitFor(): Int = pty.waitFor()
+
+    override fun terminate() = pty.terminate()
+
+    override fun close() = pty.close()
+}
+
+private class PipeBackend(private val process: Process) : SessionBackend {
+    override val stdin: OutputStream = process.outputStream
+    override val stdout: InputStream = process.inputStream
+    override fun waitFor(): Int = process.waitFor()
+    override fun terminate() {
+        runCatching { process.destroy() }
+    }
+
+    override fun close() {
+        runCatching { process.destroyForcibly() }
     }
 }

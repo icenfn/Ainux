@@ -14,7 +14,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +29,7 @@ class LinuxManager private constructor(private val context: Context) {
 
     private val dao = AinuxDatabase.get(context).linuxDao()
     private val commandLogDao = AinuxDatabase.get(context).commandLogDao()
-    private val proot = ProotInstaller(context)
+    private val proot = ProotRuntime(context)
     private val rootfs = RootfsInstaller(context)
     private val notifier = InstallNotifier(context)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -137,33 +136,16 @@ class LinuxManager private constructor(private val context: Context) {
         runCatching {
             if (_running.value != null) throw IllegalStateException("已有 Linux 实例在运行")
             if (instance.rootfsPath.isBlank()) throw IllegalStateException("该实例尚未安装完成")
-            val prootBinary = proot.ensureInstalled { publish(it, instance.name) }.getOrThrow()
+            val prootBinary = proot.requireBinary().getOrThrow()
             val common = settingsOf(instance.commonSettings)
             val distroSettings = settingsOf(instance.distroSettings)
             val shell = distroSettings["default_shell"]?.takeIf { it.isNotBlank() }
                 ?: DistroCatalog.byId(instance.distroId)?.loginShell
                 ?: "/bin/sh"
-            val env = mapOf(
-                "LD_LIBRARY_PATH" to proot.libraryPath,
-                "PROOT_TMP_DIR" to context.cacheDir.absolutePath,
-                "HOME" to context.filesDir.absolutePath
-            )
+            val env = proot.environment()
 
-            // Interactive programs need a pty. proot itself cannot allocate one for the app, so the
-            // rootfs' own util-linux `script` is used to create one inside the container. When the
-            // rootfs has no usable `script` the plain pipe mode is kept.
-            val usePty = hasScript(instance.rootfsPath)
-            var session = newSession(instance, prootBinary, common, shell, env, usePty)
+            val session = newSession(instance, prootBinary, common, shell, env)
             session.start()
-            if (usePty) {
-                delay(1_200)
-                if (!session.running.value) {
-                    session.stop()
-                    session = newSession(instance, prootBinary, common, shell, env, usePty = false)
-                    session.start()
-                    session.appendSystemLine("[Ainux] 未检测到可用的 script，已回退到管道模式（交互程序不可用）")
-                }
-            }
             SessionManager.set(session)
             _running.value = instance
             dao.update(instance.copy(lastStartedAt = System.currentTimeMillis()))
@@ -182,20 +164,16 @@ class LinuxManager private constructor(private val context: Context) {
         prootBinary: File,
         common: Map<String, String>,
         shell: String,
-        env: Map<String, String>,
-        usePty: Boolean
+        env: Map<String, String>
     ): TerminalSession {
-        val inner = if (usePty) {
-            listOf("script", "-qfc", "stty rows $TERMINAL_ROWS cols $TERMINAL_COLUMNS; exec $shell -i", "/dev/null")
-        } else {
-            listOf(shell)
-        }
         return TerminalSession(
             instanceId = instance.id,
             title = instance.name,
-            command = buildCommand(prootBinary, instance, common, inner),
+            command = buildCommand(prootBinary, instance, common, listOf(shell)),
             env = env,
             workDir = context.filesDir,
+            rows = TERMINAL_ROWS,
+            columns = TERMINAL_COLUMNS,
             scope = scope,
             onCommandFinished = { cmd, code, duration ->
                 scope.launch {
@@ -232,17 +210,13 @@ class LinuxManager private constructor(private val context: Context) {
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
             if (instance.rootfsPath.isBlank()) throw IllegalStateException("该实例尚未安装完成")
-            val prootBinary = proot.ensureInstalled { publish(it, instance.name) }.getOrThrow()
+            val prootBinary = proot.requireBinary().getOrThrow()
             val common = settingsOf(instance.commonSettings)
             val argv = buildCommand(prootBinary, instance, common, listOf("/bin/sh", "-c", command))
             val process = ProcessBuilder(argv)
                 .directory(context.filesDir)
                 .redirectErrorStream(true)
-                .apply {
-                    environment()["LD_LIBRARY_PATH"] = proot.libraryPath
-                    environment()["PROOT_TMP_DIR"] = context.cacheDir.absolutePath
-                    environment()["HOME"] = context.filesDir.absolutePath
-                }
+                .apply { environment().putAll(proot.environment()) }
                 .start()
             val output = withTimeoutOrNull(timeoutMs) {
                 val reader = async(Dispatchers.IO) { readBounded(process) }
@@ -271,9 +245,6 @@ class LinuxManager private constructor(private val context: Context) {
         val text = builder.toString()
         return if (text.length >= MAX_BATCH_OUTPUT) text + "\n[Ainux] 输出过长，已截断" else text
     }
-
-    private fun hasScript(rootfsPath: String): Boolean =
-        File(rootfsPath, "usr/bin/script").exists() || File(rootfsPath, "bin/script").exists()
 
     private fun buildCommand(
         prootBinary: File,

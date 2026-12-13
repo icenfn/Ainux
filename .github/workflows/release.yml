@@ -45,6 +45,8 @@ jobs:
             platform-tools
             platforms;android-35
             build-tools;35.0.0
+            ndk;27.2.12479018
+            cmake;3.22.1
 
       # 缓存 1/2：Gradle 用户目录（依赖、构建缓存）由 setup-gradle 统一管理。
       # 默认分支可读写，其它分支（含外部 PR）只读，避免污染缓存。
@@ -62,6 +64,8 @@ jobs:
             ${{ env.ANDROID_HOME }}/platforms
             ${{ env.ANDROID_HOME }}/build-tools
             ${{ env.ANDROID_HOME }}/platform-tools
+            ${{ env.ANDROID_HOME }}/ndk
+            ${{ env.ANDROID_HOME }}/cmake
           key: android-sdk-${{ runner.os }}-${{ hashFiles('app/build.gradle.kts') }}
           restore-keys: |
             android-sdk-${{ runner.os }}-

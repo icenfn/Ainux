@@ -64,8 +64,9 @@ class ModelConfigActivity : AppCompatActivity() {
 
     private fun showDialog(existing: ModelConfigEntity?) {
         val dialogBinding = DialogModelConfigBinding.inflate(layoutInflater)
-        val providers = ModelProvider.all
-        var picked = existing?.let { ModelProvider.of(it.provider) } ?: providers.first()
+        val providers = ModelProvider.selectable
+        var picked = existing?.let { ModelProvider.of(it.provider).takeIf { provider -> provider.available } }
+            ?: providers.first()
 
         dialogBinding.provider.adapter =
             ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, providers.map { it.displayLabel })
@@ -86,8 +87,6 @@ class ModelConfigActivity : AppCompatActivity() {
 
         fun applyProvider(provider: ModelProvider, overwriteBaseUrl: Boolean) {
             picked = provider
-            dialogBinding.providerNote.visibility = if (provider.available) View.GONE else View.VISIBLE
-            dialogBinding.providerNote.text = provider.note
             dialogBinding.keyLayout.hint = provider.keyLabel
             dialogBinding.modelLayout.hint = provider.modelLabel
             val manual = provider.listKind == ModelListKind.NONE
@@ -157,10 +156,6 @@ class ModelConfigActivity : AppCompatActivity() {
         dialog.setOnShowListener {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
                 val provider = picked
-                if (!provider.available) {
-                    toast(R.string.msg_provider_unavailable)
-                    return@setOnClickListener
-                }
                 val name = dialogBinding.name.text?.toString()?.trim().orEmpty().ifBlank { provider.label }
                 val baseUrl = dialogBinding.baseUrl.text?.toString()?.trim().orEmpty()
                 val modelName = dialogBinding.model.text?.toString()?.trim().orEmpty()

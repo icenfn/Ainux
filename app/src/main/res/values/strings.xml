@@ -111,16 +111,14 @@
     <string name="settings_mcp_service">MCP 服务</string>
     <string name="settings_mcp_enable">启用 MCP 服务</string>
     <string name="settings_mcp_addresses">访问地址</string>
-    <string name="settings_mcp_warning">MCP 服务不做身份校验，同一网络内的任何设备都可以操作本机 Linux。</string>
     <string name="settings_mcp_summary">%1$s · 端口 %2$d</string>
     <string name="hint_mcp_port">端口</string>
-    <string name="msg_port_invalid">端口需在 1024 - 65535 之间</string>
-    <string name="msg_port_applied">端口已更新为 %1$d</string>
     <string name="action_error_log">错误日志</string>
     <string name="action_close">关闭</string>
     <string name="font_preview_sample">ainux@android:~$ uname -a\nLinux ainux 6.1.0 aarch64 Android\nainux@android:~$ ls /\nbin  dev  etc  home  proc  root  sys  usr  var</string>
     <string name="font_size_value">%1$d sp</string>
     <string name="ai_empty_hint">有什么可以帮你？</string>
+    <string name="ai_error_reply">抱歉，AI 请求失败了。请检查「设置 → AI → 模型配置」中的服务地址、密钥与网络后重试。</string>
     <string name="ai_typing">正在思考…</string>
     <string name="ai_drawer_title">Ainux AI</string>
     <string name="ai_history">历史对话</string>
@@ -135,5 +133,4 @@
     <string name="msg_fill_api_key">请先填写 API Key</string>
     <string name="msg_fill_model">请先填写模型名称</string>
     <string name="msg_no_models">该接口没有返回任何模型</string>
-    <string name="msg_provider_unavailable">该提供商尚未接入，无法保存</string>
 </resources>

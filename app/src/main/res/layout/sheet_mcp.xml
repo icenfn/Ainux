@@ -70,27 +70,10 @@
         android:textAppearance="?attr/textAppearanceBodySmall"
         android:textIsSelectable="true" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="@string/settings_mcp_warning"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?attr/colorError" />
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnErrorLog"
-        style="@style/Widget.Material3.Button.TonalButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/action_error_log"
-        app:icon="@drawable/ic_bug" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
         android:gravity="end"
         android:orientation="horizontal">
 
