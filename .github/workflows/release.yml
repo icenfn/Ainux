@@ -3,6 +3,7 @@ name: Android CI
 on:
   push:
     branches: [main, master]
+    tags: ['v*']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -13,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   GRADLE_VERSION: '8.14.3'
@@ -95,3 +96,20 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      # 只有推送 v* 标签时才创建 GitHub Release，并附上刚构建的 APK。
+      - name: 发布 GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$APK" --clobber
+          else
+            gh release create "$TAG_NAME" "$APK" \
+              --title "Ainux ${TAG_NAME#v}" \
+              --notes-file CHANGELOG.md \
+              --verify-tag
+          fi
