@@ -1,4 +1,5 @@
 # 构建产物与本地环境
+.codegraph
 build/
 .gradle/
 .kotlin/
