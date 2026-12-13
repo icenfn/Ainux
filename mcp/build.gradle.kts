@@ -35,4 +35,8 @@ dependencies {
     // MCP server: official modelcontextprotocol/kotlin-sdk served over Ktor CIO.
     implementation("io.modelcontextprotocol:kotlin-sdk-server:0.9.0")
     implementation("io.ktor:ktor-server-cio:3.2.3")
+
+    // Tool specifications are declared as langchain4j ToolSpecification / JsonObjectSchema
+    // objects; :ai holds the rest of langchain4j.
+    implementation("dev.langchain4j:langchain4j-core:1.25.0")
 }

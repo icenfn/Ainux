@@ -31,4 +31,7 @@ dependencies {
     // rootfs / .deb extraction without relying on a host tar binary
     implementation("org.apache.commons:commons-compress:1.27.1")
     implementation("org.tukaani:xz:1.10")
+
+    // Rootfs downloads go through OkHttp; Android needs the okhttp-android artifact.
+    implementation("com.squareup.okhttp3:okhttp-android:5.1.0")
 }
