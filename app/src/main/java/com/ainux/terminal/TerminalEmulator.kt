@@ -20,9 +20,6 @@ data class TerminalLine(val text: String, val spans: List<TerminalSpan>)
 
 /** The xterm 16 colour palette plus the 256 colour cube used by the emulator. */
 object AnsiPalette {
-    const val DEFAULT_FG = 0xFFE6E6E6.toInt()
-    const val DEFAULT_BG = 0xFF101418.toInt()
-
     val basic = intArrayOf(
         0xFF000000.toInt(), 0xFFCD3131.toInt(), 0xFF0DBC79.toInt(), 0xFFE5E510.toInt(),
         0xFF2472C8.toInt(), 0xFFBC3FBC.toInt(), 0xFF11A8CD.toInt(), 0xFFE5E5E5.toInt()

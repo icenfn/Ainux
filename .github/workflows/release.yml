@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  GRADLE_VERSION: '8.9'
+  GRADLE_VERSION: '8.14.3'
 
 jobs:
   build:
@@ -71,9 +71,10 @@ jobs:
           KEY_ALIAS: ${{ secrets.AINUX_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.AINUX_KEY_PASSWORD }}
         run: |
+          mkdir -p "$RUNNER_TEMP/keystore"
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/keystore/release.jks"
           {
-            echo "storeFile=$RUNNER_TEMP/ainux-release.jks"
+            echo "storeFile=$RUNNER_TEMP/keystore/release.jks"
             echo "storePassword=$STORE_PASSWORD"
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$KEY_PASSWORD"

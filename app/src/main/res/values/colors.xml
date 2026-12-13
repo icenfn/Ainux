@@ -309,22 +309,5 @@
     <!-- Terminal palette (Termux-like dark surface, xterm 16 colours). -->
     <color name="ainux_terminal_bg">#FF101418</color>
     <color name="ainux_terminal_fg">#FFE6E6E6</color>
-    <color name="ainux_terminal_dim">#FF8A9199</color>
-    <color name="ainux_ansi_black">#FF000000</color>
-    <color name="ainux_ansi_red">#FFCD3131</color>
-    <color name="ainux_ansi_green">#FF0DBC79</color>
-    <color name="ainux_ansi_yellow">#FFE5E510</color>
-    <color name="ainux_ansi_blue">#FF2472C8</color>
-    <color name="ainux_ansi_magenta">#FFBC3FBC</color>
-    <color name="ainux_ansi_cyan">#FF11A8CD</color>
-    <color name="ainux_ansi_white">#FFE5E5E5</color>
-    <color name="ainux_ansi_bright_black">#FF666666</color>
-    <color name="ainux_ansi_bright_red">#FFF14C4C</color>
-    <color name="ainux_ansi_bright_green">#FF23D18B</color>
-    <color name="ainux_ansi_bright_yellow">#FFF5F543</color>
-    <color name="ainux_ansi_bright_blue">#FF3B8EEA</color>
-    <color name="ainux_ansi_bright_magenta">#FFD670D6</color>
-    <color name="ainux_ansi_bright_cyan">#FF29B8DB</color>
-    <color name="ainux_ansi_bright_white">#FFFFFFFF</color>
     <color name="ainux_drawer_scrim">#66000000</color>
 </resources>

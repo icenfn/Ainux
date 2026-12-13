@@ -49,6 +49,4 @@ object ThemeController {
         val option = colors.getOrNull(colorIndex) ?: colors.first()
         activity.theme.applyStyle(option.overlayRes, true)
     }
-
-    fun labelOf(colorIndex: Int): String = (colors.getOrNull(colorIndex) ?: colors.first()).label
 }

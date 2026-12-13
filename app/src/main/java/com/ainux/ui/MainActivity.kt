@@ -8,8 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
-import com.alibaba.android.arouter.launcher.ARouter
-import com.ainux.core.Routes
 import com.ainux.core.SystemBars
 import com.ainux.data.SettingsRepository
 import com.ainux.databinding.ActivityMainBinding
@@ -64,15 +62,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun fragment(route: String, fallback: () -> Fragment): Fragment =
-        runCatching { ARouter.getInstance().build(route).navigation() as? Fragment }.getOrNull() ?: fallback()
-
     private inner class PagerAdapter : FragmentStateAdapter(this) {
         override fun getItemCount(): Int = 3
         override fun createFragment(position: Int): Fragment = when (position) {
-            0 -> fragment(Routes.TERMINAL) { TerminalFragment() }
-            1 -> fragment(Routes.AI) { AiFragment() }
-            else -> fragment(Routes.SETTINGS) { SettingsFragment() }
+            0 -> TerminalFragment()
+            1 -> AiFragment()
+            else -> SettingsFragment()
         }
     }
 }

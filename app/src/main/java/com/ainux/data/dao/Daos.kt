@@ -21,13 +21,7 @@ interface LinuxDao {
     suspend fun listAll(): List<LinuxInstanceEntity>
 
     @Query("SELECT * FROM linux_instances WHERE id = :id")
-    fun observe(id: Long): Flow<LinuxInstanceEntity?>
-
-    @Query("SELECT * FROM linux_instances WHERE id = :id")
     suspend fun get(id: Long): LinuxInstanceEntity?
-
-    @Query("SELECT COUNT(*) FROM linux_instances")
-    suspend fun count(): Int
 
     @Insert
     suspend fun insert(entity: LinuxInstanceEntity): Long
@@ -96,9 +90,6 @@ interface ModelConfigDao {
     fun observeAll(): Flow<List<ModelConfigEntity>>
 
     @Query("SELECT * FROM model_configs WHERE active = 1 LIMIT 1")
-    fun observeActive(): Flow<ModelConfigEntity?>
-
-    @Query("SELECT * FROM model_configs WHERE active = 1 LIMIT 1")
     suspend fun active(): ModelConfigEntity?
 
     @Query("SELECT * FROM model_configs WHERE id = :id")
@@ -122,9 +113,6 @@ interface ModelConfigDao {
 
 @Dao
 interface CommandLogDao {
-    @Query("SELECT * FROM command_logs ORDER BY createdAt DESC LIMIT :limit")
-    fun observeRecent(limit: Int = 200): Flow<List<CommandLogEntity>>
-
     @Insert
     suspend fun insert(entity: CommandLogEntity)
 }

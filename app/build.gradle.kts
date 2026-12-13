@@ -26,8 +26,8 @@ android {
         applicationId = "com.ainux"
         minSdk = 29
         targetSdk = 35
-        versionCode = 10003
-        versionName = "1.0.3"
+        versionCode = 1
+        versionName = "1.0.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -36,8 +36,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 
-    // Release signing is read from keystore.properties (git-ignored) or environment variables.
-    // No key material is stored in the repository; without it the release APK stays unsigned.
+    // Release signing is read from keystore.properties or environment variables. The repository
+    // ships a public test keystore only; without a storeFile the release APK stays unsigned.
     signingConfigs {
         create("release") {
             val props = Properties()
@@ -78,14 +78,10 @@ dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.2.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
-    implementation("androidx.activity:activity-ktx:1.9.3")
-    implementation("androidx.fragment:fragment-ktx:1.8.5")
+    implementation("androidx.fragment:fragment:1.8.5")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     implementation("androidx.room:room-runtime:2.7.1")

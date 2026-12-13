@@ -2,10 +2,6 @@ package com.ainux.core
 
 /** Central ARouter route table. */
 object Routes {
-    const val TERMINAL = "/main/terminal"
-    const val AI = "/main/ai"
-    const val SETTINGS = "/main/settings"
-
     const val STORE = "/store/main"
     const val LINUX_SETTINGS = "/linux/settings"
     const val LICENSE = "/license/main"

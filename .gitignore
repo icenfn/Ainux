@@ -1,16 +1,16 @@
 # 构建产物与本地环境
-.codegraph
+.codegraph/
 build/
 .gradle/
 .kotlin/
 local.properties
 *.apk
 *.aab
-*.zip
 
 # IDE
 .idea/
 *.iml
 .DS_Store
 
-
+# 本地工具配置
+opencode.jsonc

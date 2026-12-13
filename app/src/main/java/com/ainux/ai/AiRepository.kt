@@ -121,7 +121,6 @@ class AiRepository(context: Context) {
     companion object {
         const val ROLE_USER = "user"
         const val ROLE_ASSISTANT = "assistant"
-        const val ROLE_SYSTEM = "system"
         const val ROLE_TOOL = "tool"
     }
 }

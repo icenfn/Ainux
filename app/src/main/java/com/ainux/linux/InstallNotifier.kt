@@ -62,8 +62,6 @@ class InstallNotifier(private val context: Context) {
         runCatching { manager.notify(ID, notification) }
     }
 
-    fun cancel() = runCatching { manager.cancel(ID) }
-
     private companion object {
         const val CHANNEL_ID = "ainux_install"
         const val ID = 2001

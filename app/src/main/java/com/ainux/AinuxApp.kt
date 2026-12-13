@@ -41,15 +41,13 @@ class AinuxApp : Application() {
         database = AinuxDatabase.get(this)
         SecurePrefs.get(this)
 
-        // The MCP server starts by default on the configured port (8585) and is reachable without
-        // a token; the settings sheet can stop it or change the port.
-        if (settings.mcpAutoStart.value) {
-            scope.launch {
-                runCatching { mcpHost.start(AinuxTools(this@AinuxApp).tools) }
-                    .onFailure { error ->
-                        ErrorLogStore.log(this@AinuxApp, LogLevel.Error, "MCP 服务自动启动", error.message ?: "启动失败", error)
-                    }
-            }
+        // The MCP server starts on the configured port (8585) and is reachable without a token;
+        // the settings sheet can stop it or change the port.
+        scope.launch {
+            runCatching { mcpHost.start(AinuxTools(this@AinuxApp).tools) }
+                .onFailure { error ->
+                    ErrorLogStore.log(this@AinuxApp, LogLevel.Error, "MCP 服务自动启动", error.message ?: "启动失败", error)
+                }
         }
     }
 

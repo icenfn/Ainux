@@ -22,9 +22,7 @@
     <string name="action_save">保存</string>
     <string name="action_import">本地导入</string>
     <string name="action_install_now">安装</string>
-    <string name="hint_command">输入命令，或用自然语言描述</string>
     <string name="hint_chat">输入消息...</string>
-    <string name="queue_title">命令队列</string>
     <string name="raw_mode">原生交互</string>
     <string name="input_mode">输入框交互</string>
     <string name="nl_mode">自然语言转命令</string>
@@ -32,7 +30,6 @@
     <string name="settings_ai">AI</string>
     <string name="settings_theme">主题</string>
     <string name="settings_about">关于</string>
-    <string name="settings_mcp_address">MCP 地址（仅显示）</string>
     <string name="settings_model_config">模型配置</string>
     <string name="settings_theme_mode">主题模式</string>
     <string name="settings_theme_color">主题色</string>
@@ -40,9 +37,6 @@
     <string name="settings_about_entry">关于 Ainux</string>
     <string name="settings_licenses">开源许可</string>
     <string name="settings_usb">USB 串口</string>
-    <string name="theme_system">跟随系统</string>
-    <string name="theme_light">浅色</string>
-    <string name="theme_dark">暗色</string>
     <string name="store_title">Linux 商店</string>
     <string name="linux_settings_title">Linux 设置</string>
     <string name="license_title">开源许可</string>
@@ -53,9 +47,6 @@
     <string name="notif_channel_usb">USB 串口</string>
     <string name="notif_terminal_running">Ainux 终端运行中</string>
     <string name="empty_linux">还没有安装 Linux</string>
-    <string name="linux_running">%1$s 运行中</string>
-    <string name="no_model">未配置模型</string>
-    <string name="loading">加载中...</string>
 
     <string name="action_tts">自动朗读</string>
     <string name="notif_usb_running">USB 串口运行中</string>
@@ -75,7 +66,6 @@
     <string name="settings_font_size">终端字号</string>
     <string name="settings_keep_screen_on">终端保持屏幕常亮</string>
     <string name="settings_nl">自然语言转命令</string>
-    <string name="settings_start_mcp">启动 MCP 服务</string>
     <string name="settings_mcp_unavailable">当前构建未包含 MCP 服务端</string>
     <string name="dialog_version_title">版本信息</string>
     <string name="dialog_version_message">Ainux %1$s（build %2$d）\nAndroid %3$s\n架构 %4$s</string>
@@ -87,15 +77,9 @@
     <string name="settings_linux_common">通用设置</string>
     <string name="settings_linux_distro">发行版设置</string>
     <string name="usb_no_device">未发现串口设备</string>
-    <string name="usb_open">打开</string>
-    <string name="usb_close">关闭</string>
-    <string name="queue_empty">队列为空</string>
     <string name="queue_status">队列：%1$d 等待 / %2$d 运行中</string>
     <string name="run_pick">选择要运行的 Linux</string>
     <string name="msg_error">出错了：%1$s</string>
-    <string name="msg_no_conversation">还没有对话，点击左上角新建</string>
-    <string name="file_root">/</string>
-    <string name="license_open">点击打开项目主页</string>
 
     <!-- 错误日志 -->
     <string name="error_log_title">错误日志</string>
@@ -121,7 +105,6 @@
     <string name="hint_input_queue">输入命令，回车加入队列</string>
     <string name="hint_input_raw">原生交互：输入直接发送给程序</string>
     <string name="hint_input_nl">用自然语言描述要执行的操作</string>
-    <string name="msg_session_ended">会话已结束</string>
     <string name="store_version_unverified">镜像地址未在当前架构上验证</string>
     <string name="store_unavailable">该发行版暂无可用镜像</string>
     <string name="store_progress_stage">%1$s · %2$d%%</string>
@@ -135,7 +118,6 @@
     <string name="msg_port_applied">端口已更新为 %1$d</string>
     <string name="action_error_log">错误日志</string>
     <string name="action_close">关闭</string>
-    <string name="action_apply">应用</string>
     <string name="font_preview_sample">ainux@android:~$ uname -a\nLinux ainux 6.1.0 aarch64 Android\nainux@android:~$ ls /\nbin  dev  etc  home  proc  root  sys  usr  var</string>
     <string name="font_size_value">%1$d sp</string>
     <string name="ai_empty_hint">有什么可以帮你？</string>

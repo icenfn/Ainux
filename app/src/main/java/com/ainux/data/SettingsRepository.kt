@@ -39,9 +39,6 @@ class SettingsRepository private constructor(context: Context) {
     private val _mcpPort = MutableStateFlow(prefs.getInt(KEY_MCP_PORT, DEFAULT_MCP_PORT))
     val mcpPort: StateFlow<Int> = _mcpPort.asStateFlow()
 
-    private val _mcpAutoStart = MutableStateFlow(prefs.getBoolean(KEY_MCP_AUTO_START, true))
-    val mcpAutoStart: StateFlow<Boolean> = _mcpAutoStart.asStateFlow()
-
     fun setThemeMode(mode: Int) = putInt(KEY_THEME_MODE, mode).also { _themeMode.value = mode }
     fun setThemeColor(index: Int) = putInt(KEY_THEME_COLOR, index).also { _themeColor.value = index }
     fun setTtsAuto(value: Boolean) = putBool(KEY_TTS_AUTO, value).also { _ttsAuto.value = value }
@@ -50,7 +47,6 @@ class SettingsRepository private constructor(context: Context) {
     fun setNaturalLanguage(value: Boolean) = putBool(KEY_NL, value).also { _naturalLanguage.value = value }
     fun setKeepScreenOn(value: Boolean) = putBool(KEY_KEEP_SCREEN_ON, value).also { _keepScreenOn.value = value }
     fun setMcpPort(port: Int) = putInt(KEY_MCP_PORT, port).also { _mcpPort.value = port }
-    fun setMcpAutoStart(value: Boolean) = putBool(KEY_MCP_AUTO_START, value).also { _mcpAutoStart.value = value }
 
     private fun putInt(key: String, value: Int) = prefs.edit().putInt(key, value).apply()
     private fun putBool(key: String, value: Boolean) = prefs.edit().putBoolean(key, value).apply()
@@ -68,7 +64,6 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_NL = "natural_language"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_MCP_PORT = "mcp_port"
-        private const val KEY_MCP_AUTO_START = "mcp_auto_start"
 
         /** Default port of the built-in MCP server (Streamable HTTP at /mcp, no authentication). */
         const val DEFAULT_MCP_PORT = 8585

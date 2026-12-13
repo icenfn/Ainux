@@ -9,9 +9,7 @@ data class InstallProgress(
     val percent: Int = -1,
     val indeterminate: Boolean = true,
     val log: String = ""
-) {
-    val fraction: Float get() = if (percent < 0) 0f else (percent.coerceIn(0, 100)) / 100f
-}
+)
 
 sealed class InstallState {
     data object Idle : InstallState()

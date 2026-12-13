@@ -43,19 +43,6 @@ class LinuxManager private constructor(private val context: Context) {
     private val _installState = MutableStateFlow<InstallState>(InstallState.Idle)
     val installState: StateFlow<InstallState> = _installState.asStateFlow()
 
-    fun prootInstalled(): Boolean = proot.isInstalled()
-
-    fun clearInstallState() {
-        _installState.value = InstallState.Idle
-        notifier.cancel()
-    }
-
-    suspend fun ensureProot(onProgress: (InstallProgress) -> Unit = {}): Result<File> =
-        proot.ensureInstalled { progress ->
-            publish(progress, "proot")
-            onProgress(progress)
-        }
-
     suspend fun install(
         distro: Distro,
         version: DistroVersion,

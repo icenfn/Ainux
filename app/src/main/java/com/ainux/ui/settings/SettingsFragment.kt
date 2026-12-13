@@ -1,6 +1,5 @@
 package com.ainux.ui.settings
 
-import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue

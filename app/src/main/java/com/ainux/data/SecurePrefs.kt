@@ -31,8 +31,6 @@ class SecurePrefs private constructor(context: Context) {
 
     fun apiKey(modelConfigId: Long): String = prefs.getString(keyFor(modelConfigId), "") ?: ""
 
-    fun hasApiKey(modelConfigId: Long): Boolean = apiKey(modelConfigId).isNotBlank()
-
     fun removeApiKey(modelConfigId: Long) {
         prefs.edit().remove(keyFor(modelConfigId)).apply()
     }

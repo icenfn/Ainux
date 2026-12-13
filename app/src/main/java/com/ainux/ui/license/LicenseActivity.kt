@@ -43,8 +43,7 @@ object OpenSourceCatalog {
         OpenSourceEntry("langchain4j-hugging-face", "Hugging Face 推理对接", "https://github.com/langchain4j/langchain4j", "Apache-2.0"),
         OpenSourceEntry("langchain4j-community-zhipu-ai", "智谱 GLM 模型对接", "https://github.com/langchain4j/langchain4j-community", "Apache-2.0"),
         OpenSourceEntry("Google Guava", "智谱模块的集合工具依赖", "https://github.com/google/guava", "Apache-2.0"),
-        OpenSourceEntry("JJWT", "智谱模块的 JWT 签名", "https://github.com/jwtk/jjwt", "Apache-2.0"),
-        OpenSourceEntry("AndroidX DocumentFile", "SAF 文件管理", "https://developer.android.com/jetpack/androidx/releases/documentfile", "Apache-2.0")
+        OpenSourceEntry("JJWT", "智谱模块的 JWT 签名", "https://github.com/jwtk/jjwt", "Apache-2.0")
     )
 }
 
