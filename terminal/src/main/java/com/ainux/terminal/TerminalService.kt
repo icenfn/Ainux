@@ -9,8 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import com.ainux.R
-import com.ainux.ui.MainActivity
 
 /** Keeps the shell session alive while the app is in the background. */
 class TerminalService : Service() {
@@ -38,10 +36,14 @@ class TerminalService : Service() {
         )
         manager.createNotificationChannel(channel)
 
-        val open = PendingIntent.getActivity(
-            this, 0, Intent(this, MainActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        // 通过包名取启动 Intent，避免 :terminal 反向依赖 :app 的 Activity 类。
+        val launch = packageManager.getLaunchIntentForPackage(packageName)
+        val open = launch?.let {
+            PendingIntent.getActivity(
+                this, 0, it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
         val stop = PendingIntent.getService(
             this, 1, Intent(this, TerminalService::class.java).setAction(ACTION_STOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

@@ -4,7 +4,6 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.kapt")
-    id("com.google.devtools.ksp")
 }
 
 kapt {
@@ -13,16 +12,9 @@ kapt {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-    arg("room.incremental", "true")
-}
-
 android {
     namespace = "com.ainux"
     compileSdk = 35
-    // The bundled proot binaries are arm64-v8a only, so the whole app is built for that ABI.
-    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.ainux"
@@ -31,14 +23,11 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
+        // The bundled proot binaries (in :linux) are arm64-v8a only, so the whole app is
+        // built for that ABI.
         ndk { abiFilters += "arm64-v8a" }
     }
-    externalNativeBuild {
-        cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
-            version = "3.22.1"
-        }
-    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -97,6 +86,14 @@ android {
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
+    // Layered library modules: everything under com.ainux except UI/usb lives here.
+    implementation(project(":core"))
+    implementation(project(":data"))
+    implementation(project(":terminal"))
+    implementation(project(":linux"))
+    implementation(project(":ai"))
+    implementation(project(":mcp"))
+
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
@@ -104,50 +101,13 @@ dependencies {
     implementation("androidx.viewpager2:viewpager2:1.1.0")
     implementation("androidx.fragment:fragment:1.8.5")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
-
-    implementation("androidx.room:room-runtime:2.7.1")
-    implementation("androidx.room:room-ktx:2.7.1")
-    ksp("androidx.room:room-compiler:2.7.1")
 
     implementation("com.alibaba:arouter-api:1.5.2")
     kapt("com.alibaba:arouter-compiler:1.5.2")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    // Android needs the okhttp-android artifact; the JVM artifact (okhttp-jvm) arrives transitively
-    // from langchain4j and would duplicate every okhttp3 class in the APK.
-    implementation("com.squareup.okhttp3:okhttp-android:5.1.0")
-    configurations.all {
-        exclude(group = "com.squareup.okhttp3", module = "okhttp-jvm")
-        // java.net.http does not exist on Android; every langchain4j module must use the OkHttp client.
-        exclude(group = "dev.langchain4j", module = "langchain4j-http-client-jdk")
-    }
-
-    implementation("dev.langchain4j:langchain4j-kotlin:1.25.0-beta35")
-    implementation("dev.langchain4j:langchain4j-core:1.25.0")
-    implementation("dev.langchain4j:langchain4j-open-ai:1.25.0") {
-        // java.net.http does not exist on Android; the OkHttp HTTP client is used instead.
-        exclude(group = "dev.langchain4j", module = "langchain4j-http-client-jdk")
-    }
-    implementation("dev.langchain4j:langchain4j-http-client-okhttp:1.25.0-beta35")
-    // Additional providers of the model configuration page. They all use the OkHttp client because
-    // langchain4j-http-client-jdk is excluded above (java.net.http does not exist on Android).
-    implementation("dev.langchain4j:langchain4j-anthropic:1.25.0")
-    implementation("dev.langchain4j:langchain4j-mistral-ai:1.25.0")
-    implementation("dev.langchain4j:langchain4j-ollama:1.25.0")
-    implementation("dev.langchain4j:langchain4j-local-ai:1.25.0-beta35")
-    implementation("dev.langchain4j:langchain4j-hugging-face:1.25.0-beta35")
-    implementation("dev.langchain4j:langchain4j-community-zhipu-ai:1.25.0-beta35")
-
-    // rootfs / .deb extraction without relying on a host tar binary
-    implementation("org.apache.commons:commons-compress:1.27.1")
-    implementation("org.tukaani:xz:1.10")
 
     implementation("com.github.mik3y:usb-serial-for-android:3.12.0")
 
     testImplementation("junit:junit:4.13.2")
-
-    // MCP server: official modelcontextprotocol/kotlin-sdk served over Ktor CIO.
-    implementation("io.modelcontextprotocol:kotlin-sdk-server:0.9.0")
-    implementation("io.ktor:ktor-server-cio:3.2.3")
 }

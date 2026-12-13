@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与 :app 同名资源保持一致；最终 APK 资源合并时以 :app 的取值为准。 -->
+    <string name="app_name">Ainux</string>
+    <string name="action_stop">停止</string>
+    <string name="notif_channel_terminal">终端会话</string>
+    <string name="notif_terminal_running">Ainux 终端运行中</string>
+</resources>

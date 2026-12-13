@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.ainux.R
 
 /**
  * Progress notifications for rootfs downloads, so an install keeps reporting while Ainux is in the

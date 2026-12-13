@@ -14,4 +14,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "Ainux"
-include(":app")
+include(":app", ":core", ":data", ":linux", ":terminal", ":ai", ":mcp")
