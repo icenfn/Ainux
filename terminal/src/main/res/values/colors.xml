@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与 :app 的 colors_icons.xml 保持一致；最终 APK 资源合并时以 :app 的取值为准。 -->
+    <color name="ainux_icon">#FF43464C</color>
+</resources>
